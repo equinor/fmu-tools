@@ -1,5 +1,5 @@
 const DOCUMENTATION_OPTIONS = {
-    VERSION: '1.36.1.dev1+ge4ab3a4dc.d20261201',
+    VERSION: '1.36.1.dev2+g4762d1d59',
     LANGUAGE: 'en',
     COLLAPSE_INDEX: false,
     BUILDER: 'html',
