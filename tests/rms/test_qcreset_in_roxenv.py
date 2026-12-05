@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pytest
 import xtgeo
+from xtgeo.interfaces.rms import RmsApiUtils
 
 roxar = pytest.importorskip("roxar")
 
@@ -70,10 +71,10 @@ def fixture_create_project(testdata_path: Path) -> Generator[Any, None, None]:
 
     project = roxar.Project.create()
 
-    rox = xtgeo.RoxUtils(project)
-    print("Roxar version is", rox.roxversion)
-    print("RMS version is", rox.rmsversion(rox.roxversion))
-    assert "1." in rox.roxversion
+    rms_utils = RmsApiUtils(project)
+    print("rmsapi version is", rms_utils.rmsapiversion)
+    print("RMS version is", rms_utils.rmsversion(rms_utils.rmsapiversion))
+    assert "1." in rms_utils.rmsapiversion
 
     for wfile in WELLS1:
         wobj = xtgeo.well_from_file(wellsfolder1 / wfile)
@@ -87,7 +88,7 @@ def fixture_create_project(testdata_path: Path) -> Generator[Any, None, None]:
     cube.to_rms(project, CUBENAME1, domain="depth")
 
     # populate with surface data
-    rox.create_horizons_category(SURFCAT1)
+    rms_utils.create_horizons_category(SURFCAT1)
     for num, name in enumerate(SURFNAMES1):
         srf = xtgeo.surface_from_file(surftops1[num])
         project.horizons.create(name, roxar.HorizonType.interpreted)
@@ -121,10 +122,10 @@ def test_qcreset() -> None:
     # ==================================================================================
     from fmu.tools.rms import qcreset  # noqa
 
-    rox = xtgeo.RoxUtils(project=PRJ)
+    rms_utils = RmsApiUtils(project=PRJ)
 
     SETUP1 = {
-        "project": rox.project,
+        "project": rms_utils.project,
         "horizons": {
             "DS_whatever": ["TopReek", "MidReek"],
         },
@@ -135,7 +136,7 @@ def test_qcreset() -> None:
     }
 
     SETUP2 = {
-        "project": rox.project,
+        "project": rms_utils.project,
         "horizons": {
             "DS_whatever": ["TopReek", "MidReek"],
         },
@@ -146,14 +147,14 @@ def test_qcreset() -> None:
 
     qcreset.set_data_constant(SETUP1)
 
-    topr = xtgeo.surface_from_rms(rox.project, "TopReek", "DS_whatever")
+    topr = xtgeo.surface_from_rms(rms_utils.project, "TopReek", "DS_whatever")
     assert topr.values.mean() == pytest.approx(0.088)
 
-    poro = xtgeo.gridproperty_from_rms(rox.project, "Simgrid", "PORO")
+    poro = xtgeo.gridproperty_from_rms(rms_utils.project, "Simgrid", "PORO")
     assert poro.values.mean() == pytest.approx(0.088)
 
     qcreset.set_data_empty(SETUP2)
 
-    top = rox.project.horizons["TopReek"]["DS_whatever"]
+    top = rms_utils.project.horizons["TopReek"]["DS_whatever"]
 
     assert top.is_empty() is True
