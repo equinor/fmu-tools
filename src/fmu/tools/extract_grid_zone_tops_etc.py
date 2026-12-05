@@ -72,7 +72,7 @@ def extract_grid_zone_tops(
             xtg_well.get_gridproperties(gridzones, mygrid)
             gridzonelog = "Zone_model"
 
-        if xtg_well.dataframe[gridzonelog].isnull().values.all():
+        if xtg_well.get_dataframe(copy=False)[gridzonelog].isnull().values.all():
             continue
 
         # Set gridzonelog as zonelog and extract zonation tops from it
@@ -90,7 +90,9 @@ def extract_grid_zone_tops(
         )
         # find deepest point in well while in grid
         df_max = (
-            xtg_well.dataframe[["Z_TVDSS", xtg_well.mdlogname, gridzonelog]]
+            xtg_well.get_dataframe(copy=False)[
+                ["Z_TVDSS", xtg_well.mdlogname, gridzonelog]
+            ]
             .dropna()
             .sort_values(by=xtg_well.mdlogname)
         )
