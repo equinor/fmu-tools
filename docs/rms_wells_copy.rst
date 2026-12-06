@@ -2,7 +2,9 @@ rms.copy_rft_wells and rms.copy_branched_wells
 ==============================================
 
 Functions to be run in an RMS Python job, for copying wells in the RMS project.
-Logs are not copied.
+Logs are not copied. The source wells are assumed to be flat, i.e. a single wellbore
+without sidetrack wellbores. Copying source wells that already have sidetracks is not
+tested.
 
 ``copy_rft_wells`` makes copies of wells named with a prefix (default ``RFT_``). The
 wells to create are listed in the first column of an alias file, e.g. ``RFT_A1`` for

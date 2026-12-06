@@ -1,6 +1,8 @@
 """Copy wells in an RMS project: RFT wells and branched wells.
 
-The functions here are intended to be called from a Python job in RMS.
+The functions here are intended to be called from a Python job in RMS. The source wells
+are assumed to be flat, i.e. a single wellbore without sidetrack wellbores. Copying
+source wells that already have sidetracks is not tested.
 
 - :func:`copy_rft_wells` makes copies of wells with a name prefix (e.g. ``RFT_``),
   based on an alias file.
