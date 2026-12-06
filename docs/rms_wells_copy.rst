@@ -18,6 +18,21 @@ first. Other wells with the prefix are not touched, but reported.
 
     copy_rft_wells(project, "../input/well_modelling/well_info/rms_eclipse.renaming_table")
 
+Example of an alias file in the RMS renaming table style. Only lines with a first column
+starting with the prefix are used. Here ``RFT_55_33-A-2`` and ``RFT_55_33-A-3`` are
+created as copies of the wells ``55_33-A-2`` and ``55_33-A-3``. The second column is
+not used.
+
+.. code-block:: text
+
+    RSS_RENAMEDATA RMS12
+    SETNAMES rms   eclipse
+    55_33-A-1          A1
+    55_33-A-2          A2
+    55_33-A-3          A3
+    RFT_55_33-A-2      R_A2
+    RFT_55_33-A-3      R_A3
+
 ``copy_branched_wells`` creates branched wells from wells that are organised flat in
 the RMS project. For each main well in the branch file, a new well (prefix + main well
 name) is created, with one wellbore (prefix + branch name) per branch. The full
