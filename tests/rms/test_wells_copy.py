@@ -122,6 +122,29 @@ def test_copy_branched_wells_missing_well_raises(tmp_path):
         copy_branched_wells(project, branch_file, prefix="MLW_")
 
 
+def test_copy_branched_wells_continues_after_exception(tmp_path, monkeypatch):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text("BRANCHES W1\n B1 W1\n/\nBRANCHES W2\n B2 W2\n/\n")
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["W1", "B1", "W2", "B2"]:
+        project.wells.create(name)
+
+    attempted = []
+
+    def fake_copy(project, mainwell, parents, prefix, trajectory_type):
+        attempted.append(mainwell)
+        if mainwell == "W1":
+            raise KeyError("no parent trajectory")
+        return True
+
+    monkeypatch.setattr(wells_copy, "_copy_branched_well", fake_copy)
+
+    with pytest.raises(RuntimeError, match=r"\['W1'\]"):
+        copy_branched_wells(project, branch_file, prefix="MLW_")
+
+    assert attempted == ["W1", "W2"]
+
+
 @pytest.mark.parametrize("function", [copy_rft_wells, copy_branched_wells])
 def test_empty_prefix_is_rejected(tmp_path, function):
     input_file = tmp_path / "input.txt"

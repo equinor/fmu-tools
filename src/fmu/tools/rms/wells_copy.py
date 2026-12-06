@@ -352,7 +352,17 @@ def copy_branched_wells(
         if missing:
             print(f"WARNING: Missing well(s) {missing} for branched well {mainwell}")
             failed.append(mainwell)
-        elif _copy_branched_well(project, mainwell, parents, prefix, trajectory_type):
+            continue
+
+        try:
+            success = _copy_branched_well(
+                project, mainwell, parents, prefix, trajectory_type
+            )
+        except (KeyError, ValueError) as err:
+            print(f"Error: Branched well {mainwell} failed: {err}")
+            success = False
+
+        if success:
             print("Branched well created:", prefix + mainwell)
             created.append(prefix + mainwell)
         else:
