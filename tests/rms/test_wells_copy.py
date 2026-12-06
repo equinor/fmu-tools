@@ -1,0 +1,122 @@
+"""Test copying of RFT and branched wells (parts that do not need RMS)."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from fmu.tools.rms import wells_copy
+from fmu.tools.rms.wells_copy import (
+    branch_levels,
+    copy_branched_wells,
+    copy_rft_wells,
+    parse_branch_file,
+    read_rft_well_names,
+)
+
+ALIAS = """\
+RSS_RENAMEDATA RMS12
+SETNAMES rms   eclipse
+55_A-1          A1
+RFT_55_A-1      RFT_A1
+
+RFT_55_A-2      RFT_A2
+RFT_55_A-1      RFT_A1_again
+"""
+
+BRANCHES = """\
+# comment
+BRANCHES W1
+  W1_T2    W1      3411.90   # tie
+  "W1 T3"  W1_T2   3500
+/
+
+BRANCHES W0
+  W0_T2,W0
+/
+"""
+
+
+class _Wells(dict):
+    """Minimal stand-in for project.wells."""
+
+    def create(self, name):
+        self[name] = SimpleNamespace(name=name)
+        return self[name]
+
+    def __iter__(self):
+        return iter(self.values())
+
+    def __contains__(self, name):
+        return dict.__contains__(self, name)
+
+
+def test_read_rft_well_names(tmp_path):
+    alias_file = tmp_path / "alias.txt"
+    alias_file.write_text(ALIAS)
+
+    assert read_rft_well_names(alias_file) == ["RFT_55_A-1", "RFT_55_A-2"]
+
+
+def test_parse_branch_file(tmp_path):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text(BRANCHES)
+
+    assert parse_branch_file(branch_file) == {
+        "W0": {"W0_T2": "W0"},
+        "W1": {"W1_T2": "W1", "W1 T3": "W1_T2"},
+    }
+
+
+@pytest.mark.parametrize(
+    "content, message",
+    [
+        ("BRANCHES\n/\n", "Missing well name"),
+        ("BRANCHES W\n  B\n/\n", "Expected branch and parent"),
+    ],
+)
+def test_parse_branch_file_errors(tmp_path, content, message):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text(content)
+
+    with pytest.raises(ValueError, match=message):
+        parse_branch_file(branch_file)
+
+
+def test_branch_levels():
+    parents = {"C": "B", "B": "A", "D": "A", "E": "C"}
+
+    assert branch_levels("A", parents) == [["B", "D"], ["C"], ["E"]]
+
+
+def test_branch_levels_not_connected():
+    with pytest.raises(ValueError, match="not connected"):
+        branch_levels("A", {"B": "X"})
+
+
+def test_copy_rft_wells(tmp_path, monkeypatch, capsys):
+    alias_file = tmp_path / "alias.txt"
+    alias_file.write_text(ALIAS)
+
+    copied = []
+    monkeypatch.setattr(
+        wells_copy, "_copy_well", lambda dst, src: copied.append((dst.name, src.name))
+    )
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["55_A-1", "RFT_55_A-1", "RFT_OLD"]:
+        project.wells.create(name)
+
+    created = copy_rft_wells(project, alias_file)
+
+    assert created == ["RFT_55_A-1"]
+    assert copied == [("RFT_55_A-1", "55_A-1")]
+    assert "RFT_OLD" in project.wells  # not in alias file, so not deleted
+    assert "RFT_OLD" in capsys.readouterr().out
+
+
+def test_copy_branched_wells_missing_well_raises(tmp_path):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text(BRANCHES)
+    project = SimpleNamespace(wells=_Wells())
+
+    with pytest.raises(RuntimeError, match="Failed to create"):
+        copy_branched_wells(project, branch_file, prefix="MLW_")

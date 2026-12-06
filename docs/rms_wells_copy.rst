@@ -1,0 +1,62 @@
+rms.copy_rft_wells and rms.copy_branched_wells
+==============================================
+
+Functions to be run in an RMS Python job, for copying wells in the RMS project.
+Logs are not copied.
+
+``copy_rft_wells`` makes copies of wells named with a prefix (default ``RFT_``). The
+wells to create are listed in the first column of an alias file, e.g. ``RFT_A1`` for
+the well ``A1``. The alias file can be the same RMS renaming table that is used for the
+name translator, so one file defines both. Existing wells with these names are deleted
+first. Other wells with the prefix are not touched, but reported.
+
+.. code-block:: python
+
+    from fmu.tools.rms import copy_rft_wells
+
+    copy_rft_wells(project, "../input/well_modelling/well_info/rms_eclipse.renaming_table")
+
+``copy_branched_wells`` creates branched wells from wells that are organised flat in
+the RMS project. For each main well in the branch file, a new well (prefix + main well
+name) is created, with one wellbore (prefix + branch name) per branch. The full
+trajectory of each branch is copied.
+
+.. code-block:: python
+
+    from fmu.tools.rms import copy_branched_wells
+
+    copy_branched_wells(
+        project,
+        "../input/well_modelling/well_info/pred_mlw_well_configuration.txt",
+        prefix="MLW_",
+        trajectory_type="Planned",
+    )
+
+Branch file format
+------------------
+
+.. code-block:: text
+
+    BRANCHES mainwell
+      branch1    mainwell
+      branch2    branch1
+    /
+
+Values are separated by blanks or commas, names can be quoted, and ``#`` starts a
+comment. The parent is the main well or another branch of it. A third column with a
+branch tie (MD) is allowed, for compatibility with older files, but it is ignored.
+
+Example: the wells ``WELLA_Y1``, ``WELLA_Y2``, ``WELLA_Y3`` and ``WELLA_Y4`` exist as
+separate wells in the project, and the branch file is:
+
+.. code-block:: text
+
+    BRANCHES WELLA_Y1
+      WELLA_Y2   WELLA_Y1
+      WELLA_Y3   WELLA_Y1
+      WELLA_Y4   WELLA_Y3
+    /
+
+With prefix ``MLW_``, the well ``MLW_WELLA_Y1`` is created with the wellbores
+``MLW_WELLA_Y1``, ``MLW_WELLA_Y2``, ``MLW_WELLA_Y3`` and ``MLW_WELLA_Y4``, where
+``MLW_WELLA_Y4`` is a branch of ``MLW_WELLA_Y3``.
