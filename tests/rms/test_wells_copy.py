@@ -120,3 +120,16 @@ def test_copy_branched_wells_missing_well_raises(tmp_path):
 
     with pytest.raises(RuntimeError, match="Failed to create"):
         copy_branched_wells(project, branch_file, prefix="MLW_")
+
+
+@pytest.mark.parametrize("function", [copy_rft_wells, copy_branched_wells])
+def test_empty_prefix_is_rejected(tmp_path, function):
+    input_file = tmp_path / "input.txt"
+    input_file.write_text(BRANCHES)
+    project = SimpleNamespace(wells=_Wells())
+    project.wells.create("W1")
+
+    with pytest.raises(ValueError, match="prefix must not be empty"):
+        function(project, input_file, prefix="")
+
+    assert "W1" in project.wells

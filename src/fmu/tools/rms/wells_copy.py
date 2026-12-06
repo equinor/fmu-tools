@@ -230,7 +230,12 @@ def copy_rft_wells(
 
     Returns:
         Names of the created RFT wells.
+
+    Raises:
+        ValueError: If prefix is empty.
     """
+    if not prefix:
+        raise ValueError("prefix must not be empty")
     rft_names = read_rft_well_names(alias_file, prefix)
 
     for rft_name in rft_names:
@@ -327,8 +332,11 @@ def copy_branched_wells(
         Names of the created wells.
 
     Raises:
+        ValueError: If prefix is empty.
         RuntimeError: If any branched well could not be created.
     """
+    if not prefix:
+        raise ValueError("prefix must not be empty")
     branched = parse_branch_file(branch_file)
 
     for mainwell in branched:
