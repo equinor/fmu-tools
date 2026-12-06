@@ -74,7 +74,7 @@ def read_rft_well_names(alias_file: str | Path, prefix: str = "RFT_") -> list[st
     names: list[str] = []
     with open(alias_file, encoding="utf-8") as stream:
         for line in stream:
-            columns = line.split()
+            columns = _split_terms(line)
             if not columns or not columns[0].startswith(prefix):
                 continue
             if columns[0] in names:

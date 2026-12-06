@@ -57,6 +57,15 @@ def test_read_rft_well_names(tmp_path):
     assert read_rft_well_names(alias_file) == ["RFT_55_A-1", "RFT_55_A-2"]
 
 
+def test_read_rft_well_names_quoted_and_comments(tmp_path):
+    alias_file = tmp_path / "alias.txt"
+    alias_file.write_text(
+        '"RFT_W1 T1" RFT_W1_T1\n# RFT_COMMENTED x\nRFT_W2 W2  # trailing\nOTHER y\n'
+    )
+
+    assert read_rft_well_names(alias_file) == ["RFT_W1 T1", "RFT_W2"]
+
+
 def test_parse_branch_file(tmp_path):
     branch_file = tmp_path / "branches.txt"
     branch_file.write_text(BRANCHES)
