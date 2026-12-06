@@ -81,6 +81,7 @@ def test_parse_branch_file(tmp_path):
     [
         ("BRANCHES\n/\n", "Missing well name"),
         ("BRANCHES W\n  B\n/\n", "Expected branch and parent"),
+        ("BRANCH W1\n  B W1\n/\n", "outside BRANCHES block, line 1"),
     ],
 )
 def test_parse_branch_file_errors(tmp_path, content, message):

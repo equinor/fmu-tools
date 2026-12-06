@@ -129,6 +129,10 @@ def parse_branch_file(branch_file: str | Path) -> dict[str, dict[str, str]]:
                         f"Expected branch and parent names, line {line_no}"
                     )
                 parents[mainwell][terms[0]] = terms[1]
+            else:
+                raise ValueError(
+                    f"Unexpected content outside BRANCHES block, line {line_no}"
+                )
 
     return dict(sorted(parents.items()))
 
