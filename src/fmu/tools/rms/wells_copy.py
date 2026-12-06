@@ -260,11 +260,18 @@ def copy_rft_wells(
         Names of the created RFT wells.
 
     Raises:
-        ValueError: If prefix is empty.
+        ValueError: If prefix is empty, or if a new well name equals a source well.
     """
     if not prefix:
         raise ValueError("prefix must not be empty")
     rft_names = read_rft_well_names(alias_file, prefix)
+
+    source_names = {name[len(prefix) :] for name in rft_names}
+    collisions = source_names.intersection(rft_names)
+    if collisions:
+        raise ValueError(
+            f"RFT destination names overlap source wells: {sorted(collisions)}"
+        )
 
     for rft_name in rft_names:
         if rft_name in project.wells:
@@ -360,12 +367,20 @@ def copy_branched_wells(
         Names of the created wells.
 
     Raises:
-        ValueError: If prefix is empty.
+        ValueError: If prefix is empty, or if a new well name equals a source well.
         RuntimeError: If any branched well could not be created.
     """
     if not prefix:
         raise ValueError("prefix must not be empty")
     branched = parse_branch_file(branch_file)
+
+    source_names = set(branched)
+    source_names.update(name for parents in branched.values() for name in parents)
+    collisions = source_names.intersection(prefix + mainwell for mainwell in branched)
+    if collisions:
+        raise ValueError(
+            f"Branched destination names overlap source wells: {sorted(collisions)}"
+        )
 
     for mainwell in branched:
         if prefix + mainwell in project.wells:

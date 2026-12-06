@@ -145,6 +145,32 @@ def test_copy_branched_wells_continues_after_exception(tmp_path, monkeypatch):
     assert attempted == ["W1", "W2"]
 
 
+def test_rft_destination_overlapping_source_is_rejected(tmp_path):
+    alias_file = tmp_path / "alias.txt"
+    alias_file.write_text("AA1 x\nAAA1 y\n")
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["A1", "AA1"]:
+        project.wells.create(name)
+
+    with pytest.raises(ValueError, match="overlap source wells"):
+        copy_rft_wells(project, alias_file, prefix="A")
+
+    assert "AA1" in project.wells
+
+
+def test_branched_destination_overlapping_source_is_rejected(tmp_path):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text("BRANCHES W1\n AW1 W1\n/\n")
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["W1", "AW1"]:
+        project.wells.create(name)
+
+    with pytest.raises(ValueError, match="overlap source wells"):
+        copy_branched_wells(project, branch_file, prefix="A")
+
+    assert "AW1" in project.wells
+
+
 @pytest.mark.parametrize("function", [copy_rft_wells, copy_branched_wells])
 def test_empty_prefix_is_rejected(tmp_path, function):
     input_file = tmp_path / "input.txt"
