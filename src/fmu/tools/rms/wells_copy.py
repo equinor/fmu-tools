@@ -343,12 +343,30 @@ def copy_rft_wells(
     return created
 
 
+def _parent_trajectory(parent_wellbore: Any, trajectory_type: str | None) -> Any:
+    """Return the trajectory in parent_wellbore that branches are attached to."""
+    trajectories = {t.name: t for t in parent_wellbore.trajectories}
+    if trajectory_type is not None:
+        if trajectory_type not in trajectories:
+            raise ValueError(
+                f"Parent wellbore {parent_wellbore.name} has no trajectory "
+                f"'{trajectory_type}'. Available: {sorted(trajectories)}"
+            )
+        return trajectories[trajectory_type]
+    if len(trajectories) != 1:
+        raise ValueError(
+            f"Parent wellbore {parent_wellbore.name} has {len(trajectories)} "
+            f"trajectories {sorted(trajectories)}. Set trajectory_type to choose one."
+        )
+    return next(iter(trajectories.values()))
+
+
 def _copy_branched_well(
     project: Any,
     mainwell: str,
     parents: dict[str, str],
     prefix: str,
-    trajectory_type: str,
+    trajectory_type: str | None,
 ) -> bool:
     """Create the branched well for mainwell. Return False if a branch failed."""
     topwell = project.wells.create(prefix + mainwell)
@@ -368,11 +386,17 @@ def _copy_branched_well(
                     return False
 
             try:
+                parent_traj = _parent_trajectory(parent_wellbore, trajectory_type)
+            except ValueError as err:
+                print(f"Cannot create wellbore {prefix + name}\n{err}")
+                return False
+
+            try:
                 wellbore = parent_wellbore.wellbores.create(prefix + name)
                 copied = _copy_trajectories(
                     wellbore,
                     project.wells[name].wellbore,
-                    parent_wellbore.trajectories[trajectory_type],
+                    parent_traj,
                     md_min=0.0,
                 )
                 if copied == 0:
@@ -388,7 +412,7 @@ def copy_branched_wells(
     project: Any,
     branch_file: str | Path,
     prefix: str = "MLW_",
-    trajectory_type: str = "Drilled trajectory",
+    trajectory_type: str | None = None,
 ) -> list[str]:
     """Create branched wells from wells organised flat in the RMS project.
 
@@ -407,7 +431,8 @@ def copy_branched_wells(
         project: The RMS project (``project`` in RMS Python jobs).
         branch_file: Branch file, see :func:`parse_branch_file` for format.
         prefix: Prefix for the new wells and wellbores (default ``MLW_``).
-        trajectory_type: Name of the trajectory to use as parent for branches.
+        trajectory_type: Name of the trajectory in the parent wellbore that branches
+            are attached to. May be omitted when the parent has a single trajectory.
 
     Returns:
         Names of the created wells.

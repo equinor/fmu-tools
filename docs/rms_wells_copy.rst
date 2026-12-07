@@ -37,7 +37,10 @@ not used.
 the RMS project. For each main well in the branch file, a new well (prefix + main well
 name) is created, with one wellbore (prefix + branch name) per branch. The default
 prefix is ``MLW_``. The full
-trajectory of each branch is copied.
+trajectory of each branch is copied as a sidetrack of a trajectory in the parent
+wellbore (RMS requires sidetracks to have a parent trajectory). If the parent has a
+single trajectory it is used automatically. Otherwise, choose one with
+``trajectory_type``.
 
 .. code-block:: python
 
@@ -46,7 +49,7 @@ trajectory of each branch is copied.
     copy_branched_wells(
         project,
         "../input/well_modelling/well_info/pred_mlw_well_configuration.txt",
-        trajectory_type="Planned",
+        trajectory_type="Planned",  # only needed with several trajectories
     )
 
 Branch file format

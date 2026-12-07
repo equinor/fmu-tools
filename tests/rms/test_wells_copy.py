@@ -356,6 +356,59 @@ def test_copy_branched_well_fails_when_branch_has_no_survey_points(monkeypatch, 
     assert "no trajectory with survey points" in capsys.readouterr().out
 
 
+def test_copy_branched_well_fails_when_parent_lacks_trajectory_type(
+    monkeypatch, capsys
+):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    for name in ["W1", "W2"]:
+        _add_source_trajectory(
+            project.wells.create(name).wellbore, "Planned", _Series(types.points, ROWS)
+        )
+
+    created = wells_copy._copy_branched_well(
+        project, "W1", {"W2": "W1"}, "MLW_", "Drilled trajectory"
+    )
+
+    assert not created
+    assert "has no trajectory 'Drilled trajectory'" in capsys.readouterr().out
+
+
+def test_copy_branched_well_uses_single_parent_trajectory_by_default(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    for name in ["W1", "W2"]:
+        _add_source_trajectory(
+            project.wells.create(name).wellbore, "Planned", _Series(types.points, ROWS)
+        )
+
+    assert wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
+
+    wellbores = project.wells["MLW_W1"].all_wellbores
+    assert (
+        wellbores["MLW_W2"].trajectories["Planned"].parent_trajectory
+        is wellbores["MLW_W1"].trajectories["Planned"]
+    )
+
+
+def test_copy_branched_well_requires_trajectory_type_when_ambiguous(
+    monkeypatch, capsys
+):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    main = project.wells.create("W1").wellbore
+    _add_source_trajectory(main, "Planned", _Series(types.points, ROWS))
+    _add_source_trajectory(main, "Drilled", _Series(types.points, ROWS))
+    _add_source_trajectory(
+        project.wells.create("W2").wellbore, "Planned", _Series(types.points, ROWS)
+    )
+
+    created = wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
+
+    assert not created
+    assert "Set trajectory_type" in capsys.readouterr().out
+
+
 def test_branch_levels():
     parents = {"C": "B", "B": "A", "D": "A", "E": "C"}
 
