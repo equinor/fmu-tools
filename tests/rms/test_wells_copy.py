@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from fmu.tools.rms import wells_copy
@@ -133,6 +134,189 @@ def test_from_md_keeps_points_when_first_is_at_md_min(monkeypatch):
     points = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
 
     assert wells_copy._from_md(Series(), points, 0.0).tolist() == points
+
+
+class _Series:
+    """Survey point series holding (md, incl, azi, x, y, z) rows."""
+
+    def __init__(self, calculation_type, rows=None, interpolation_type="linear"):
+        self.calculation_type = calculation_type
+        self.interpolation_type = interpolation_type
+        self._rows = np.asarray(rows if rows is not None else [], dtype=float)
+        self.set_calls = []
+
+    def get_survey_points(self):
+        return self._rows
+
+    def get_points(self):
+        return self._rows[:, 3:6]
+
+    def get_surveys(self):
+        return self._rows[:, :3]
+
+    def get_measured_depths_and_points(self):
+        return self._rows[:, [0, 3, 4, 5]]
+
+    def _record(self, name, points):
+        self.set_calls.append((name, np.asarray(points).tolist()))
+
+    def set_survey_points(self, points):
+        self._record("set_survey_points", points)
+
+    def set_points(self, points):
+        self._record("set_points", points)
+
+    def set_surveys(self, points):
+        self._record("set_surveys", points)
+
+    def set_measured_depths_and_points(self, points):
+        self._record("set_measured_depths_and_points", points)
+
+
+class _Trajectory:
+    def __init__(self, name, series, wellbore, parent_trajectory=None):
+        self.name = name
+        self.survey_point_series = series
+        self.wellbore = wellbore
+        self.parent_trajectory = parent_trajectory
+
+
+class _Trajectories(dict):
+    def __init__(self, wellbore):
+        super().__init__()
+        self._wellbore = wellbore
+
+    def __iter__(self):
+        return iter(self.values())
+
+    def create(self, name):
+        self[name] = _Trajectory(name, _Series(None), self._wellbore)
+        return self[name]
+
+    def create_sidetrack(self, name, parent):
+        self.create(name).parent_trajectory = parent
+        return self[name]
+
+
+class _Wellbores(dict):
+    def __init__(self, wellbore):
+        super().__init__()
+        self._wellbore = wellbore
+
+    def __iter__(self):
+        return iter(self.values())
+
+    def create(self, name):
+        self[name] = _Wellbore(name, self._wellbore.well, self._wellbore)
+        return self[name]
+
+
+class _Wellbore:
+    def __init__(self, name, well, parent_wellbore=None):
+        self.name = name
+        self.well = well
+        self.parent_wellbore = parent_wellbore
+        self.trajectories = _Trajectories(self)
+        self.wellbores = _Wellbores(self)
+
+
+class _Well:
+    def __init__(self, name):
+        self.name = name
+        self.wellhead = (1.0, 2.0)
+        self.rkb = 30.0
+        self.wellbore = _Wellbore(name, self)
+
+    @property
+    def all_wellbores(self):
+        result = {}
+        pending = [self.wellbore]
+        while pending:
+            wellbore = pending.pop()
+            result[wellbore.name] = wellbore
+            pending.extend(wellbore.wellbores)
+        return result
+
+
+class _RmsWells(_Wells):
+    def create(self, name):
+        self[name] = _Well(name)
+        return self[name]
+
+
+ROWS = [
+    [0.0, 0.0, 0.0, 100.0, 200.0, 0.0],
+    [10.0, 5.0, 90.0, 101.0, 202.0, 10.0],
+    [20.0, 6.0, 91.0, 102.0, 204.0, 20.0],
+]
+
+
+def _add_source_trajectory(wellbore, name, series, parent_trajectory=None):
+    wellbore.trajectories[name] = _Trajectory(name, series, wellbore, parent_trajectory)
+    return wellbore.trajectories[name]
+
+
+@pytest.mark.parametrize(
+    "kind, setter",
+    [
+        ("survey_points", "set_survey_points"),
+        ("surveys", "set_surveys"),
+        ("points", "set_points"),
+        ("measured_depths_and_points", "set_measured_depths_and_points"),
+    ],
+)
+def test_copy_well_uses_matching_getter_setter(monkeypatch, kind, setter):
+    types = _fake_rmsapi(monkeypatch)
+    src = _Well("A")
+    series = _Series(getattr(types, kind, 0), ROWS, interpolation_type="cubic")
+    _add_source_trajectory(src.wellbore, "Drilled", series)
+
+    dst = _Well("RFT_A")
+    wells_copy._copy_well(dst, src)
+
+    dst_series = dst.wellbore.trajectories["Drilled"].survey_point_series
+    expected = getattr(series, setter.replace("set_", "get_"))().tolist()
+    assert dst_series.set_calls == [(setter, expected)]
+    assert dst_series.interpolation_type == "cubic"
+    assert (dst.wellhead, dst.rkb) == (src.wellhead, src.rkb)
+
+
+def test_copy_well_sidetracked_source_is_not_supported(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+    src = _Well("A")
+    main = _add_source_trajectory(src.wellbore, "T", _Series(types.points, ROWS))
+    sub = src.wellbore.wellbores.create("A_T2")
+    _add_source_trajectory(sub, "T", _Series(types.points, ROWS), main)
+
+    # The new top wellbore is named differently from the source parent wellbore
+    with pytest.raises(KeyError, match="Copy trajectory failed"):
+        wells_copy._copy_well(_Well("RFT_A"), src)
+
+
+def test_copy_branched_well_two_level_parents(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    for name in ["W1", "W2", "W3"]:
+        _add_source_trajectory(
+            project.wells.create(name).wellbore,
+            "Planned",
+            _Series(types.points, ROWS),
+        )
+
+    created = wells_copy._copy_branched_well(
+        project, "W1", {"W2": "W1", "W3": "W2"}, "MLW_", "Planned"
+    )
+
+    assert created
+    wellbores = project.wells["MLW_W1"].all_wellbores
+    assert sorted(wellbores) == ["MLW_W1", "MLW_W2", "MLW_W3"]
+    traj = {name: wb.trajectories["Planned"] for name, wb in wellbores.items()}
+    assert traj["MLW_W1"].parent_trajectory is None
+    assert traj["MLW_W2"].parent_trajectory is traj["MLW_W1"]
+    assert traj["MLW_W3"].parent_trajectory is traj["MLW_W2"]
+    assert wellbores["MLW_W3"].parent_wellbore is wellbores["MLW_W2"]
+    set_points = traj["MLW_W3"].survey_point_series.set_calls
+    assert [name for name, _ in set_points] == ["set_points"]
 
 
 def test_branch_levels():
