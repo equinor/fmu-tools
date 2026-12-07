@@ -379,7 +379,7 @@ def _copy_branched_well(
 def copy_branched_wells(
     project: Any,
     branch_file: str | Path,
-    prefix: str,
+    prefix: str = "MLW_",
     trajectory_type: str = "Drilled trajectory",
 ) -> list[str]:
     """Create branched wells from wells organised flat in the RMS project.
@@ -398,7 +398,7 @@ def copy_branched_wells(
     Args:
         project: The RMS project (``project`` in RMS Python jobs).
         branch_file: Branch file, see :func:`parse_branch_file` for format.
-        prefix: Prefix for the new wells and wellbores.
+        prefix: Prefix for the new wells and wellbores (default ``MLW_``).
         trajectory_type: Name of the trajectory to use as parent for branches.
 
     Returns:

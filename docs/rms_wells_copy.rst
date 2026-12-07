@@ -35,7 +35,8 @@ not used.
 
 ``copy_branched_wells`` creates branched wells from wells that are organised flat in
 the RMS project. For each main well in the branch file, a new well (prefix + main well
-name) is created, with one wellbore (prefix + branch name) per branch. The full
+name) is created, with one wellbore (prefix + branch name) per branch. The default
+prefix is ``MLW_``. The full
 trajectory of each branch is copied.
 
 .. code-block:: python
@@ -45,7 +46,6 @@ trajectory of each branch is copied.
     copy_branched_wells(
         project,
         "../input/well_modelling/well_info/pred_mlw_well_configuration.txt",
-        prefix="MLW_",
         trajectory_type="Planned",
     )
 
