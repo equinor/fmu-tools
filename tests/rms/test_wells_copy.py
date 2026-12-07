@@ -159,7 +159,9 @@ class _Series:
     def __init__(self, calculation_type, rows=None, interpolation_type="linear"):
         self.calculation_type = calculation_type
         self.interpolation_type = interpolation_type
-        self._rows = np.asarray(rows if rows is not None else [], dtype=float)
+        self._rows = np.asarray(rows if rows is not None else [], dtype=float).reshape(
+            -1, 6
+        )
         self.set_calls = []
 
     def get_survey_points(self):
@@ -334,6 +336,24 @@ def test_copy_branched_well_two_level_parents(monkeypatch):
     assert wellbores["MLW_W3"].parent_wellbore is wellbores["MLW_W2"]
     set_points = traj["MLW_W3"].survey_point_series.set_calls
     assert [name for name, _ in set_points] == ["set_points"]
+
+
+def test_copy_branched_well_fails_when_branch_has_no_survey_points(monkeypatch, capsys):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    _add_source_trajectory(
+        project.wells.create("W1").wellbore, "Planned", _Series(types.points, ROWS)
+    )
+    _add_source_trajectory(
+        project.wells.create("W2").wellbore, "Planned", _Series(types.points, [])
+    )
+
+    created = wells_copy._copy_branched_well(
+        project, "W1", {"W2": "W1"}, "MLW_", "Planned"
+    )
+
+    assert not created
+    assert "no trajectory with survey points" in capsys.readouterr().out
 
 
 def test_branch_levels():

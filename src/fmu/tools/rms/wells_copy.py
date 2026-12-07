@@ -209,13 +209,16 @@ def _copy_trajectories(
     src_wellbore: Any,
     dst_parent_traj: Any = None,
     md_min: float | None = None,
-) -> None:
+) -> int:
     """Copy all trajectories (without logs) from src_wellbore to dst_wellbore.
+
+    Trajectories without survey points are skipped. Returns the number copied.
 
     If dst_parent_traj is given, the trajectories are created as sidetracks of it.
     If md_min is given, points above that measured depth are dropped and the
     trajectory starts at md_min.
     """
+    copied = 0
     for src_traj in src_wellbore.trajectories:
         parent_traj = dst_parent_traj
 
@@ -239,13 +242,6 @@ def _copy_trajectories(
                     f"Wellbore: {src_wellbore.name}"
                 ) from err
 
-        if parent_traj is None:
-            dst_traj = dst_wellbore.trajectories.create(src_traj.name)
-        else:
-            dst_traj = dst_wellbore.trajectories.create_sidetrack(
-                src_traj.name, parent_traj
-            )
-
         src_series = src_traj.survey_point_series
         getter, setter = _survey_accessors(src_series.calculation_type)
         points = getattr(src_series, getter)()
@@ -258,9 +254,18 @@ def _copy_trajectories(
             )
             continue
 
+        if parent_traj is None:
+            dst_traj = dst_wellbore.trajectories.create(src_traj.name)
+        else:
+            dst_traj = dst_wellbore.trajectories.create_sidetrack(
+                src_traj.name, parent_traj
+            )
         dst_series = dst_traj.survey_point_series
         getattr(dst_series, setter)(points)
         dst_series.interpolation_type = src_series.interpolation_type
+        copied += 1
+
+    return copied
 
 
 def _copy_wellbores(dst_wellbore: Any, src_wellbore: Any) -> None:
@@ -364,12 +369,14 @@ def _copy_branched_well(
 
             try:
                 wellbore = parent_wellbore.wellbores.create(prefix + name)
-                _copy_trajectories(
+                copied = _copy_trajectories(
                     wellbore,
                     project.wells[name].wellbore,
                     parent_wellbore.trajectories[trajectory_type],
                     md_min=0.0,
                 )
+                if copied == 0:
+                    raise ValueError("Branch has no trajectory with survey points")
             except ValueError as err:
                 print(f"Cannot create wellbore {prefix + name}\n{err}")
                 return False
