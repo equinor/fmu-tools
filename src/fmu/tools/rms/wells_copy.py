@@ -41,6 +41,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
+
 from fmu.tools import ROXAR
 
 if TYPE_CHECKING:
@@ -177,12 +179,41 @@ def _survey_accessors(calculation_type: Any) -> tuple[str, str]:
     return "get_survey_points", "set_survey_points"
 
 
+def _from_md(series: Any, points: Any, md_min: float) -> Any:
+    """Return points at or below md_min, starting with a point at md_min.
+
+    Points above md_min are dropped. If no point is exactly at md_min, one is
+    interpolated and put first.
+    """
+    mds = np.asarray(series.get_survey_points(), dtype=float)[:, 0]
+    keep = mds >= md_min
+    points = np.asarray(points)[keep]
+    if len(points) == 0 or mds[keep][0] == md_min:
+        return points
+
+    first = np.asarray(series.interpolate_survey_point(md_min), dtype=float)
+    types = rmsapi.SurveyPointCalculationType
+    calculation_type = series.calculation_type
+    if calculation_type == types.surveys:
+        first = first[:3]
+    elif calculation_type == types.points:
+        first = first[3:6]
+    elif calculation_type == types.measured_depths_and_points:
+        first = np.concatenate(([first[0]], first[3:6]))
+    return np.vstack([first, points])
+
+
 def _copy_trajectories(
-    dst_wellbore: Any, src_wellbore: Any, dst_parent_traj: Any = None
+    dst_wellbore: Any,
+    src_wellbore: Any,
+    dst_parent_traj: Any = None,
+    md_min: float | None = None,
 ) -> None:
     """Copy all trajectories (without logs) from src_wellbore to dst_wellbore.
 
     If dst_parent_traj is given, the trajectories are created as sidetracks of it.
+    If md_min is given, points above that measured depth are dropped and the
+    trajectory starts at md_min.
     """
     for src_traj in src_wellbore.trajectories:
         parent_traj = dst_parent_traj
@@ -217,6 +248,8 @@ def _copy_trajectories(
         src_series = src_traj.survey_point_series
         getter, setter = _survey_accessors(src_series.calculation_type)
         points = getattr(src_series, getter)()
+        if md_min is not None and len(points) > 0:
+            points = _from_md(src_series, points, md_min)
         if len(points) == 0:
             print(
                 f"Copy trajectory: Trajectory has no survey points: {src_traj.name} "
@@ -334,6 +367,7 @@ def _copy_branched_well(
                     wellbore,
                     project.wells[name].wellbore,
                     parent_wellbore.trajectories[trajectory_type],
+                    md_min=0.0,
                 )
             except ValueError as err:
                 print(f"Cannot create wellbore {prefix + name}\n{err}")

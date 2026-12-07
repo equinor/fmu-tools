@@ -92,6 +92,49 @@ def test_parse_branch_file_errors(tmp_path, content, message):
         parse_branch_file(branch_file)
 
 
+def _fake_rmsapi(monkeypatch):
+    types = SimpleNamespace(surveys=1, points=2, measured_depths_and_points=3)
+    monkeypatch.setattr(
+        wells_copy,
+        "rmsapi",
+        SimpleNamespace(SurveyPointCalculationType=types),
+        raising=False,
+    )
+    return types
+
+
+def test_from_md_replaces_slightly_negative_first_point(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+
+    class Series:
+        calculation_type = types.points
+
+        def get_survey_points(self):
+            return [[-1e-6] + [0] * 5, [10.0] + [0] * 5, [20.0] + [0] * 5]
+
+        def interpolate_survey_point(self, md):
+            return [md, 0, 0, 9.0, 9.0, 9.0]
+
+    points = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]
+    result = wells_copy._from_md(Series(), points, 0.0)
+
+    assert result.tolist() == [[9.0, 9.0, 9.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]
+
+
+def test_from_md_keeps_points_when_first_is_at_md_min(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+
+    class Series:
+        calculation_type = types.points
+
+        def get_survey_points(self):
+            return [[0.0] + [0] * 5, [10.0] + [0] * 5]
+
+    points = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
+
+    assert wells_copy._from_md(Series(), points, 0.0).tolist() == points
+
+
 def test_branch_levels():
     parents = {"C": "B", "B": "A", "D": "A", "E": "C"}
 
