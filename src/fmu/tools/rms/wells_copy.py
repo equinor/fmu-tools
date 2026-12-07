@@ -182,13 +182,14 @@ def _survey_accessors(calculation_type: Any) -> tuple[str, str]:
 def _from_md(series: Any, points: Any, md_min: float) -> Any:
     """Return points at or below md_min, starting with a point at md_min.
 
-    Points above md_min are dropped. If no point is exactly at md_min, one is
-    interpolated and put first.
+    Points above md_min are dropped. If points were dropped and none is exactly
+    at md_min, one is interpolated and put first. A series that starts at or
+    above md_min is returned unchanged.
     """
     mds = np.asarray(series.get_survey_points(), dtype=float)[:, 0]
     keep = mds >= md_min
     points = np.asarray(points)[keep]
-    if len(points) == 0 or mds[keep][0] == md_min:
+    if keep.all() or len(points) == 0 or mds[keep][0] == md_min:
         return points
 
     first = np.asarray(series.interpolate_survey_point(md_min), dtype=float)

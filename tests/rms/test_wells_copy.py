@@ -136,6 +136,23 @@ def test_from_md_keeps_points_when_first_is_at_md_min(monkeypatch):
     assert wells_copy._from_md(Series(), points, 0.0).tolist() == points
 
 
+def test_from_md_keeps_trajectory_starting_deeper_than_md_min(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+
+    class Series:
+        calculation_type = types.points
+
+        def get_survey_points(self):
+            return [[2000.0] + [0] * 5, [2010.0] + [0] * 5]
+
+        def interpolate_survey_point(self, md):
+            raise AssertionError("must not interpolate")
+
+    points = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
+
+    assert wells_copy._from_md(Series(), points, 0.0).tolist() == points
+
+
 class _Series:
     """Survey point series holding (md, incl, azi, x, y, z) rows."""
 
