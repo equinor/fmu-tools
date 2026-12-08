@@ -16,6 +16,7 @@ from typing import Any, List, Tuple
 import numpy as np
 import pytest
 import xtgeo
+from xtgeo.interfaces.rms import RmsApiUtils
 
 from fmu.tools.rms import (
     export_initial_field_parameters,
@@ -255,10 +256,10 @@ def create_project() -> Generator[Any, None, None]:
 
     project = rmsapi.Project.create()
 
-    rox = xtgeo.RoxUtils(project)
-    print("rmsapi version is", rox.roxversion)
-    print("RMS version is", rox.rmsversion(rox.roxversion))
-    assert "1." in rox.roxversion
+    rms_utils = RmsApiUtils(project)
+    print("rmsapi version is", rms_utils.rmsapiversion)
+    print("RMS version is", rms_utils.rmsversion(rms_utils.rmsapiversion))
+    assert "1." in rms_utils.rmsapiversion
 
     dimensions = (NX, NY, NZ_ERTBOX)
     xtgeo_ertbox_grid = xtgeo.create_box_grid(dimensions, increment=(50.0, 50.0, 1.0))
@@ -523,10 +524,10 @@ def test_import_export_updated_field_parameters(
     used_petro_dict: dict,
     zone_name_for_single_zone_grid: str,
 ) -> None:
-    rox = xtgeo.RoxUtils(project=PRJ)
+    rms_utils = RmsApiUtils(project=PRJ)
 
     export_initial_field_parameters(
-        rox.project,
+        rms_utils.project,
         used_petro_dict,
         grid_model_name=GRID_MODEL_ERTBOX,
         zone_name_for_single_zone_grid=zone_name_for_single_zone_grid,
@@ -546,22 +547,22 @@ def test_import_export_updated_field_parameters(
                         filename, fformat="roff"
                     )
                     xtgeo_property.to_rms(
-                        rox.project, GRID_MODEL_ERTBOX, name_from_export
+                        rms_utils.project, GRID_MODEL_ERTBOX, name_from_export
                     )
                     value1 = (
-                        rox.project.grid_models[GRID_MODEL_ERTBOX]
+                        rms_utils.project.grid_models[GRID_MODEL_ERTBOX]
                         .properties[name_from_export]
                         .get_values()
                     )
                     value2 = (
-                        rox.project.grid_models[GRID_MODEL_ERTBOX]
+                        rms_utils.project.grid_models[GRID_MODEL_ERTBOX]
                         .properties[name]
                         .get_values()
                     )
                     assert np.allclose(value1, value2)
 
     import_updated_field_parameters(
-        rox.project,
+        rms_utils.project,
         used_petro_dict,
         grid_model_name=GRID_MODEL_ERTBOX,
         zone_name_for_single_zone_grid=zone_name_for_single_zone_grid,
@@ -581,28 +582,28 @@ def test_import_export_updated_field_parameters(
                         filename, fformat="roff"
                     )
                     xtgeo_property.to_rms(
-                        rox.project, GRID_MODEL_ERTBOX, name_from_export
+                        rms_utils.project, GRID_MODEL_ERTBOX, name_from_export
                     )
                     values1 = (
-                        rox.project.grid_models[GRID_MODEL_ERTBOX]
+                        rms_utils.project.grid_models[GRID_MODEL_ERTBOX]
                         .properties[name_from_export]
                         .get_values()
                     )
                     values2 = (
-                        rox.project.grid_models[GRID_MODEL_ERTBOX]
+                        rms_utils.project.grid_models[GRID_MODEL_ERTBOX]
                         .properties[name]
                         .get_values()
                     )
                     assert np.allclose(values1, values2)
-    rox.project.save()
-    rox.project.close()
+    rms_utils.project.save()
+    rms_utils.project.close()
 
 
 @pytest.mark.skipunlessroxar
 def test_update_field_parameters_single_zone_grid() -> None:
-    rox = xtgeo.RoxUtils(project=PRJ)
+    rms_utils = RmsApiUtils(project=PRJ)
     update_petro_parameters(
-        rox.project,
+        rms_utils.project,
         facies_code_names=FACIES_CODE_NAMES,
         grid_name=GRID_MODEL_GEO_SINGLE,
         facies_real_name=FACIES_REAL_NAME,
@@ -616,26 +617,26 @@ def test_update_field_parameters_single_zone_grid() -> None:
     for petro_name in petro_names:
         petro_name_reference = petro_name + "_ref"
         values1 = (
-            rox.project.grid_models[GRID_MODEL_GEO_SINGLE]
+            rms_utils.project.grid_models[GRID_MODEL_GEO_SINGLE]
             .properties[petro_name]
             .get_values()
         )
         values2 = (
-            rox.project.grid_models[GRID_MODEL_GEO_SINGLE]
+            rms_utils.project.grid_models[GRID_MODEL_GEO_SINGLE]
             .properties[petro_name_reference]
             .get_values()
         )
         assert np.allclose(values1, values2)
 
-    rox.project.save()
-    rox.project.close()
+    rms_utils.project.save()
+    rms_utils.project.close()
 
 
 @pytest.mark.skipunlessroxar
 def test_update_field_parameters_multi_zone_grid() -> None:
-    rox = xtgeo.RoxUtils(project=PRJ)
+    rms_utils = RmsApiUtils(project=PRJ)
     update_petro_parameters(
-        rox.project,
+        rms_utils.project,
         facies_code_names=FACIES_CODE_NAMES,
         grid_name=GRID_MODEL_GEO_MULTI,
         facies_real_name=FACIES_REAL_NAME,
@@ -650,15 +651,15 @@ def test_update_field_parameters_multi_zone_grid() -> None:
     for petro_name in petro_names:
         petro_name_reference = petro_name + "_ref"
         values1 = (
-            rox.project.grid_models[GRID_MODEL_GEO_MULTI]
+            rms_utils.project.grid_models[GRID_MODEL_GEO_MULTI]
             .properties[petro_name]
             .get_values()
         )
         values2 = (
-            rox.project.grid_models[GRID_MODEL_GEO_MULTI]
+            rms_utils.project.grid_models[GRID_MODEL_GEO_MULTI]
             .properties[petro_name_reference]
             .get_values()
         )
         assert np.allclose(values1, values2)
-    rox.project.save()
-    rox.project.close()
+    rms_utils.project.save()
+    rms_utils.project.close()
