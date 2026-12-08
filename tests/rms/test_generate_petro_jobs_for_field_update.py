@@ -19,6 +19,7 @@ from typing import Any, Dict, List
 
 import pytest
 import xtgeo  # type: ignore
+from xtgeo.interfaces.rms import RmsApiUtils
 
 with contextlib.suppress(ImportError):
     import roxar  # type: ignore
@@ -283,10 +284,10 @@ def create_project() -> Any:
 
     project = roxar.Project.create()
 
-    rox = xtgeo.RoxUtils(project)
-    print("Roxar version is", rox.roxversion)
-    print("RMS version is", rox.rmsversion(rox.roxversion))
-    assert "1." in rox.roxversion
+    rms_utils = RmsApiUtils(project)
+    print("rmsapi version is", rms_utils.rmsapiversion)
+    print("RMS version is", rms_utils.rmsversion(rms_utils.rmsapiversion))
+    assert "1." in rms_utils.rmsapiversion
 
     # Read specification for original petrophysical job
     # using facies realization as input for single zone grid

@@ -17,6 +17,7 @@ from typing import Any, List
 import numpy as np
 import pytest
 import xtgeo
+from xtgeo.interfaces.rms import RmsApiUtils
 
 with contextlib.suppress(ImportError):
     import rmsapi
@@ -223,10 +224,10 @@ def create_project() -> Any:
 
     project = rmsapi.Project.create()
 
-    rox = xtgeo.RoxUtils(project)
-    print("rmsapi version is", rox.roxversion)
-    print("RMS version is", rox.rmsversion(rox.roxversion))
-    assert "1." in rox.roxversion
+    rms_utils = RmsApiUtils(project)
+    print("rmsapi version is", rms_utils.rmsapiversion)
+    print("RMS version is", rms_utils.rmsversion(rms_utils.rmsapiversion))
+    assert "1." in rms_utils.rmsapiversion
 
     create_grid(project)
 

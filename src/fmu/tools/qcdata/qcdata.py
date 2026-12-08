@@ -10,6 +10,7 @@ from glob import glob
 from os.path import join
 
 import xtgeo
+from xtgeo.interfaces.rms import RmsApiUtils
 
 from fmu.tools._common import _QCCommon
 
@@ -131,8 +132,8 @@ class QCData(object):
         """Get the RoxarAPI project magics"""
 
         if project is not None:
-            rox = xtgeo.RoxUtils(project)
-            self._project = rox.project
+            rms_utils = RmsApiUtils(project)
+            self._project = rms_utils.project
         else:
             self._project = None
 
