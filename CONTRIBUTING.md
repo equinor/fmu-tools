@@ -59,13 +59,14 @@ In addition:
 - Start with documentation and tests. Think, design and communicate first!
 - Docstrings shall start and end with """ and use Google style.
 - Use pytest as testing engine
-- Code shall be Python 3.9+ compliant
+- Code shall be Python 3.11+ compliant
 
 
-### Linting
+### Linting and type checking
 
 ```sh
   ruff check . && ruff format . --check
+  mypy src/fmu/tools tests --exclude 'tests/rms/rename_rms_scripts_data/'
 ```
 
 ## Contribute
@@ -90,7 +91,7 @@ branch is at `upstream`.
 ```sh
     source <your virtual env>
     cd <your-fmu-tools-project-dir>
-    git clone --depth 1 https://github.com/equinor/xtgeo-testdata ../.
+    git clone --depth 1 https://github.com/equinor/xtgeo-testdata ../xtgeo-testdata
     git pull upstream main
     git checkout -b <your-branch-name>
     pip install -e ".[tests,docs]"

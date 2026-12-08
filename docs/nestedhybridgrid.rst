@@ -33,7 +33,7 @@ The typical workflow is:
 3. Do rescaling from the original gridmodel (e.g. a finer geogrid) to the merged grid,
    e.g. by using software like RMS.
 4. Make another script, that computes transmissibilities with
-   :meth:`xtgeo.Grid.get_transmissibilities` passing the NNC table.
+   :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` passing the NNC table.
 5. Export the NNC transmissibilities for the flow simulator.
 
 Quick-start example
@@ -121,9 +121,10 @@ flow simulator:
     permz = xtgeo.gridproperty_from_rms(project, GNAME,"PERMZ")
     ntg   = xtgeo.gridproperty_from_rms(project, GNAME,"NTG")  # defaults to 1 if no NTG
 
-    # compute transmissibilities. Note that flow simulators do this for the normal cells/faults
-    # so strictly speaking, only nnc_hybrid is needed here.
-    tranx, trany, tranz, nnc_fault, nnc_hybrid, rbnd = nested.get_transmissibilities(
+    # Compute the NNC transmissibilities across the refinement boundary. Flow
+    # simulators compute the ordinary cell-to-cell transmissibilities (including
+    # faults) themselves, so only the nested hybrid NNCs are needed here.
+    nnc_hybrid = nested.get_nested_hybrid_nnc_transmissibilities(
         permx, permy, permz, ntg, nnc_table=nnc_table
     )
 
@@ -159,7 +160,7 @@ xtgeo needs to compute transmissibilities across the refinement boundary. It is 
      - Face direction from the mother cell toward the refined cell
        (``I+``, ``I-``, ``J+``, ``J-``, ``K+``, ``K-``)
 
-This table is passed to :meth:`xtgeo.Grid.get_transmissibilities` via the
+This table is passed to :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` via the
 ``nnc_table`` parameter.  The transmissibility computation uses geometric
 face-overlap calculations (Sutherland–Hodgman algorithm) and two-point flux
 approximation (TPFA).

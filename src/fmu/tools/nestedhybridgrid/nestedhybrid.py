@@ -278,8 +278,8 @@ def _compute_nnc_table(
 
     The mapping is purely topological (index-based) — no geometric computation
     is performed here.  The resulting table is intended to be passed to
-    :meth:`xtgeo.Grid.get_transmissibilities` so that it can compute the
-    actual transmissibility for each cell pair.
+    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` so that it can
+    compute the actual transmissibility for each cell pair.
 
     Convention:
         - ``I1, J1, K1`` is always the **mother** cell (1-based, merged grid).
@@ -906,7 +906,7 @@ def create_nested_hybrid_grid(
       (``I+``, ``I-``, ``J+``, ``J-``, ``K+``, ``K-``).
 
     This table can be passed to
-    :meth:`xtgeo.Grid.get_transmissibilities` to compute NNC
+    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` to compute NNC
     transmissibilities for the specified cell pairs.
 
     Args:
@@ -944,7 +944,8 @@ def nnc_to_gridproperty(
 ) -> tuple[xtgeo.GridProperty, xtgeo.GridProperty, xtgeo.GridProperty]:
     """Convert NNC transmissibility data to three GridProperty instances.
 
-    Takes the NNC DataFrame produced by :meth:`xtgeo.Grid.get_transmissibilities`
+    Takes the NNC DataFrame produced by
+    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities`
     and maps transmissibility values onto grid cells, producing one property per
     direction (I, J, K).
 
