@@ -322,11 +322,10 @@ def test_copy_branched_well_two_level_parents(monkeypatch):
             _Series(types.points, ROWS),
         )
 
-    created = wells_copy._copy_branched_well(
+    wells_copy._copy_branched_well(
         project, "W1", {"W2": "W1", "W3": "W2"}, "MLW_", "Planned"
     )
 
-    assert created
     wellbores = project.wells["MLW_W1"].all_wellbores
     assert sorted(wellbores) == ["MLW_W1", "MLW_W2", "MLW_W3"]
     traj = {name: wb.trajectories["Planned"] for name, wb in wellbores.items()}
@@ -338,7 +337,7 @@ def test_copy_branched_well_two_level_parents(monkeypatch):
     assert [name for name, _ in set_points] == ["set_points"]
 
 
-def test_copy_branched_well_fails_when_branch_has_no_survey_points(monkeypatch, capsys):
+def test_copy_branched_well_fails_when_branch_has_no_survey_points(monkeypatch):
     types = _fake_rmsapi(monkeypatch)
     project = SimpleNamespace(wells=_RmsWells())
     _add_source_trajectory(
@@ -348,17 +347,11 @@ def test_copy_branched_well_fails_when_branch_has_no_survey_points(monkeypatch, 
         project.wells.create("W2").wellbore, "Planned", _Series(types.points, [])
     )
 
-    created = wells_copy._copy_branched_well(
-        project, "W1", {"W2": "W1"}, "MLW_", "Planned"
-    )
-
-    assert not created
-    assert "no trajectory with survey points" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="no trajectory with survey points"):
+        wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", "Planned")
 
 
-def test_copy_branched_well_fails_when_parent_lacks_trajectory_type(
-    monkeypatch, capsys
-):
+def test_copy_branched_well_fails_when_parent_lacks_trajectory_type(monkeypatch):
     types = _fake_rmsapi(monkeypatch)
     project = SimpleNamespace(wells=_RmsWells())
     for name in ["W1", "W2"]:
@@ -366,12 +359,10 @@ def test_copy_branched_well_fails_when_parent_lacks_trajectory_type(
             project.wells.create(name).wellbore, "Planned", _Series(types.points, ROWS)
         )
 
-    created = wells_copy._copy_branched_well(
-        project, "W1", {"W2": "W1"}, "MLW_", "Drilled trajectory"
-    )
-
-    assert not created
-    assert "has no trajectory 'Drilled trajectory'" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="has no trajectory 'Drilled trajectory'"):
+        wells_copy._copy_branched_well(
+            project, "W1", {"W2": "W1"}, "MLW_", "Drilled trajectory"
+        )
 
 
 def test_copy_branched_well_uses_single_parent_trajectory_by_default(monkeypatch):
@@ -382,7 +373,7 @@ def test_copy_branched_well_uses_single_parent_trajectory_by_default(monkeypatch
             project.wells.create(name).wellbore, "Planned", _Series(types.points, ROWS)
         )
 
-    assert wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
+    wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
 
     wellbores = project.wells["MLW_W1"].all_wellbores
     assert (
@@ -391,9 +382,7 @@ def test_copy_branched_well_uses_single_parent_trajectory_by_default(monkeypatch
     )
 
 
-def test_copy_branched_well_requires_trajectory_type_when_ambiguous(
-    monkeypatch, capsys
-):
+def test_copy_branched_well_requires_trajectory_type_when_ambiguous(monkeypatch):
     types = _fake_rmsapi(monkeypatch)
     project = SimpleNamespace(wells=_RmsWells())
     main = project.wells.create("W1").wellbore
@@ -403,10 +392,8 @@ def test_copy_branched_well_requires_trajectory_type_when_ambiguous(
         project.wells.create("W2").wellbore, "Planned", _Series(types.points, ROWS)
     )
 
-    created = wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
-
-    assert not created
-    assert "Set trajectory_type" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="Set trajectory_type"):
+        wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
 
 
 def test_branch_levels():
@@ -445,8 +432,21 @@ def test_copy_branched_wells_missing_well_raises(tmp_path):
     branch_file.write_text(BRANCHES)
     project = SimpleNamespace(wells=_Wells())
 
-    with pytest.raises(RuntimeError, match="Failed to create"):
+    with pytest.raises(ValueError, match="Missing wells"):
         copy_branched_wells(project, branch_file, prefix="MLW_")
+
+
+def test_copy_branched_wells_missing_well_checked_before_deleting(tmp_path):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text("BRANCHES W1\n B1 W1\n/\n")
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["W1", "MLW_W1"]:
+        project.wells.create(name)
+
+    with pytest.raises(ValueError, match=r"W1: \['B1'\]"):
+        copy_branched_wells(project, branch_file, prefix="MLW_")
+
+    assert "MLW_W1" in project.wells
 
 
 def test_copy_branched_wells_continues_after_exception(tmp_path, monkeypatch):
@@ -462,11 +462,10 @@ def test_copy_branched_wells_continues_after_exception(tmp_path, monkeypatch):
         attempted.append(mainwell)
         if mainwell == "W1":
             raise KeyError("no parent trajectory")
-        return True
 
     monkeypatch.setattr(wells_copy, "_copy_branched_well", fake_copy)
 
-    with pytest.raises(RuntimeError, match=r"\['W1'\]"):
+    with pytest.raises(RuntimeError, match="W1: 'no parent trajectory'"):
         copy_branched_wells(project, branch_file, prefix="MLW_")
 
     assert attempted == ["W1", "W2"]

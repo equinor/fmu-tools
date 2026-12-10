@@ -367,8 +367,8 @@ def _copy_branched_well(
     parents: dict[str, str],
     prefix: str,
     trajectory_type: str | None,
-) -> bool:
-    """Create the branched well for mainwell. Return False if a branch failed."""
+) -> None:
+    """Create the branched well for mainwell. Raise ValueError if a branch fails."""
     topwell = project.wells.create(prefix + mainwell)
     _copy_well(topwell, project.wells[mainwell])
 
@@ -382,30 +382,20 @@ def _copy_branched_well(
                 try:
                     parent_wellbore = topwell.all_wellbores[parent_name]
                 except KeyError as err:
-                    print(f"Cannot find parent wellbore {parent_name}\n{err}")
-                    return False
+                    raise ValueError(
+                        f"Cannot find parent wellbore {parent_name}"
+                    ) from err
 
-            try:
-                parent_traj = _parent_trajectory(parent_wellbore, trajectory_type)
-            except ValueError as err:
-                print(f"Cannot create wellbore {prefix + name}\n{err}")
-                return False
-
-            try:
-                wellbore = parent_wellbore.wellbores.create(prefix + name)
-                copied = _copy_trajectories(
-                    wellbore,
-                    project.wells[name].wellbore,
-                    parent_traj,
-                    md_min=0.0,
+            parent_traj = _parent_trajectory(parent_wellbore, trajectory_type)
+            wellbore = parent_wellbore.wellbores.create(prefix + name)
+            copied = _copy_trajectories(
+                wellbore, project.wells[name].wellbore, parent_traj, md_min=0.0
+            )
+            if copied == 0:
+                raise ValueError(
+                    f"Cannot create wellbore {prefix + name}: "
+                    "branch has no trajectory with survey points"
                 )
-                if copied == 0:
-                    raise ValueError("Branch has no trajectory with survey points")
-            except ValueError as err:
-                print(f"Cannot create wellbore {prefix + name}\n{err}")
-                return False
-
-    return True
 
 
 def copy_branched_wells(
@@ -438,8 +428,10 @@ def copy_branched_wells(
         Names of the created wells.
 
     Raises:
-        ValueError: If prefix is empty, or if a new well name equals a source well.
-        RuntimeError: If any branched well could not be created.
+        ValueError: If prefix is empty, if a new well name equals a source well, or
+            if wells in the branch file are missing in the project.
+        RuntimeError: If any branched well could not be created. All wells are
+            attempted, and the message lists the error for each failed well.
     """
     if not prefix:
         raise ValueError("prefix must not be empty")
@@ -453,35 +445,34 @@ def copy_branched_wells(
             f"Branched destination names overlap source wells: {sorted(collisions)}"
         )
 
+    missing = {
+        mainwell: [name for name in (mainwell, *parents) if name not in project.wells]
+        for mainwell, parents in branched.items()
+    }
+    missing = {mainwell: names for mainwell, names in missing.items() if names}
+    if missing:
+        details = "; ".join(f"{well}: {names}" for well, names in missing.items())
+        raise ValueError(f"Missing wells for branched wells: {details}")
+
     for mainwell in branched:
         if prefix + mainwell in project.wells:
             del project.wells[prefix + mainwell]
 
     created: list[str] = []
-    failed: list[str] = []
+    errors: dict[str, str] = {}
     for mainwell, parents in branched.items():
-        missing = [name for name in (mainwell, *parents) if name not in project.wells]
-        if missing:
-            print(f"WARNING: Missing well(s) {missing} for branched well {mainwell}")
-            failed.append(mainwell)
+        try:
+            _copy_branched_well(project, mainwell, parents, prefix, trajectory_type)
+        except (KeyError, ValueError) as err:
+            errors[mainwell] = str(err)
+            print(f"Error: Branched well {mainwell} failed: {err}")
             continue
 
-        try:
-            success = _copy_branched_well(
-                project, mainwell, parents, prefix, trajectory_type
-            )
-        except (KeyError, ValueError) as err:
-            print(f"Error: Branched well {mainwell} failed: {err}")
-            success = False
-
-        if success:
-            print("Branched well created:", prefix + mainwell)
-            created.append(prefix + mainwell)
-        else:
-            print(f"Error: No branched well created for {mainwell}")
-            failed.append(mainwell)
+        print("Branched well created:", prefix + mainwell)
+        created.append(prefix + mainwell)
 
     print(f"\nCreated {len(created)} branched wells")
-    if failed:
-        raise RuntimeError(f"Failed to create branched wells for: {failed}")
+    if errors:
+        details = "; ".join(f"{well}: {msg}" for well, msg in errors.items())
+        raise RuntimeError(f"Failed to create branched wells: {details}")
     return created
