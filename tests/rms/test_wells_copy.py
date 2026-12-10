@@ -402,6 +402,11 @@ def test_branch_levels():
     assert branch_levels("A", parents) == [["B", "D"], ["C"], ["E"]]
 
 
+def test_branch_levels_mainwell_as_branch():
+    with pytest.raises(ValueError, match="cannot also be a branch"):
+        branch_levels("A", {"B": "A", "A": "B"})
+
+
 def test_branch_levels_not_connected():
     with pytest.raises(ValueError, match="not connected"):
         branch_levels("A", {"B": "X"})

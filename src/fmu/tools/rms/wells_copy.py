@@ -147,8 +147,12 @@ def branch_levels(mainwell: str, parents: dict[str, str]) -> list[list[str]]:
         parents: Dictionary ``{branch: parent}`` for the main well.
 
     Raises:
-        ValueError: If a branch cannot be reached from the main well.
+        ValueError: If the main well is also a branch, or if a branch cannot be
+            reached from the main well.
     """
+    if mainwell in parents:
+        raise ValueError(f"Main well {mainwell} cannot also be a branch")
+
     levels: list[list[str]] = []
     previous = [mainwell]
     remaining = dict(parents)
