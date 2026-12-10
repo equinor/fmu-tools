@@ -25,7 +25,6 @@ not used.
 
 .. code-block:: text
 
-    RSS_RENAMEDATA RMS12
     SETNAMES rms   eclipse
     55_33-A-1          A1
     55_33-A-2          A2
