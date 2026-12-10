@@ -12,6 +12,12 @@ the well ``A1``. The alias file can be the same RMS renaming table that is used 
 name translator, so one file defines both. Existing wells with these names are deleted
 first. Other wells with the prefix are not touched, but reported.
 
+.. note::
+
+    The renaming table can be exported from the well mappings in FMU Settings
+    (**Export simulator names**). The default location is
+    ``rms/input/well_modelling/well_info/rms_simulator.renaming_table``.
+
 .. code-block:: python
 
     from fmu.tools.rms import copy_rft_wells
