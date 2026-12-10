@@ -429,7 +429,8 @@ def copy_branched_wells(
 
     Raises:
         ValueError: If prefix is empty, if a new well name equals a source well, or
-            if wells in the branch file are missing in the project.
+            if wells in the branch file are missing in the project, or if the
+            branches of a main well are not connected to it.
         RuntimeError: If any branched well could not be created. All wells are
             attempted, and the message lists the error for each failed well.
     """
@@ -445,14 +446,19 @@ def copy_branched_wells(
             f"Branched destination names overlap source wells: {sorted(collisions)}"
         )
 
-    missing = {
-        mainwell: [name for name in (mainwell, *parents) if name not in project.wells]
-        for mainwell, parents in branched.items()
-    }
-    missing = {mainwell: names for mainwell, names in missing.items() if names}
-    if missing:
-        details = "; ".join(f"{well}: {names}" for well, names in missing.items())
-        raise ValueError(f"Missing wells for branched wells: {details}")
+    # Validate everything before deleting any existing destination wells
+    problems: list[str] = []
+    for mainwell, parents in branched.items():
+        missing = [name for name in (mainwell, *parents) if name not in project.wells]
+        if missing:
+            problems.append(f"{mainwell}: missing wells {missing}")
+            continue
+        try:
+            branch_levels(mainwell, parents)
+        except ValueError as err:
+            problems.append(f"{mainwell}: {err}")
+    if problems:
+        raise ValueError("Invalid branch file or project: " + "; ".join(problems))
 
     for mainwell in branched:
         if prefix + mainwell in project.wells:

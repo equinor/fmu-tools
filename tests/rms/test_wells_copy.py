@@ -432,7 +432,7 @@ def test_copy_branched_wells_missing_well_raises(tmp_path):
     branch_file.write_text(BRANCHES)
     project = SimpleNamespace(wells=_Wells())
 
-    with pytest.raises(ValueError, match="Missing wells"):
+    with pytest.raises(ValueError, match="missing wells"):
         copy_branched_wells(project, branch_file, prefix="MLW_")
 
 
@@ -443,7 +443,20 @@ def test_copy_branched_wells_missing_well_checked_before_deleting(tmp_path):
     for name in ["W1", "MLW_W1"]:
         project.wells.create(name)
 
-    with pytest.raises(ValueError, match=r"W1: \['B1'\]"):
+    with pytest.raises(ValueError, match=r"W1: missing wells \['B1'\]"):
+        copy_branched_wells(project, branch_file, prefix="MLW_")
+
+    assert "MLW_W1" in project.wells
+
+
+def test_copy_branched_wells_invalid_graph_checked_before_deleting(tmp_path):
+    branch_file = tmp_path / "branches.txt"
+    branch_file.write_text("BRANCHES W1\n B1 X\n/\n")
+    project = SimpleNamespace(wells=_Wells())
+    for name in ["W1", "B1", "X", "MLW_W1"]:
+        project.wells.create(name)
+
+    with pytest.raises(ValueError, match="not connected"):
         copy_branched_wells(project, branch_file, prefix="MLW_")
 
     assert "MLW_W1" in project.wells
