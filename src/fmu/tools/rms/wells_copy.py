@@ -105,7 +105,8 @@ def parse_branch_file(branch_file: str | Path) -> dict[str, dict[str, str]]:
         branch_file: Path to the branch file.
 
     Raises:
-        ValueError: If the file has invalid content.
+        ValueError: If the file has invalid content, including repeated BRANCHES
+            blocks for the same main well and repeated branch names in a block.
     """
     parents: dict[str, dict[str, str]] = {}
     mainwell: str | None = None
@@ -122,6 +123,10 @@ def parse_branch_file(branch_file: str | Path) -> dict[str, dict[str, str]]:
                         f"Missing well name after BRANCHES, line {line_no}"
                     )
                 mainwell = terms[1]
+                if mainwell in parents:
+                    raise ValueError(
+                        f"Duplicate BRANCHES block for {mainwell}, line {line_no}"
+                    )
                 parents[mainwell] = {}
             elif terms[0].startswith("/"):
                 mainwell = None
@@ -129,6 +134,10 @@ def parse_branch_file(branch_file: str | Path) -> dict[str, dict[str, str]]:
                 if len(terms) < 2:
                     raise ValueError(
                         f"Expected branch and parent names, line {line_no}"
+                    )
+                if terms[0] in parents[mainwell]:
+                    raise ValueError(
+                        f"Duplicate branch {terms[0]} for {mainwell}, line {line_no}"
                     )
                 parents[mainwell][terms[0]] = terms[1]
             else:
