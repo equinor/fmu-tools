@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fmu.tools.nestedhybridgrid package &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
+  <title>fmu.tools.nestedhybridgrid package &mdash; fmu-tools 1.37.1.dev1+gca1844cbd documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e2c07e11"></script>
+      <script src="_static/documentation_options.js?v=7cbc18be"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -404,7 +404,7 @@ sub-cells map into the merged grid).</p>
 (<code class="docutils literal notranslate"><span class="pre">I+</span></code>, <code class="docutils literal notranslate"><span class="pre">I-</span></code>, <code class="docutils literal notranslate"><span class="pre">J+</span></code>, <code class="docutils literal notranslate"><span class="pre">J-</span></code>, <code class="docutils literal notranslate"><span class="pre">K+</span></code>, <code class="docutils literal notranslate"><span class="pre">K-</span></code>).</p></li>
 </ul>
 <p>This table can be passed to
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code> to compute NNC
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code> to compute NNC
 transmissibilities for the specified cell pairs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -432,7 +432,8 @@ mother cells to their connected refined cells.</p>
 <dt class="sig sig-object py" id="fmu.tools.nestedhybridgrid.nestedhybrid.nnc_to_gridproperty">
 <span class="sig-prename descclassname"><span class="pre">fmu.tools.nestedhybridgrid.nestedhybrid.</span></span><span class="sig-name descname"><span class="pre">nnc_to_gridproperty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nnc_df</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/nestedhybridgrid/nestedhybrid.html#nnc_to_gridproperty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.nestedhybridgrid.nestedhybrid.nnc_to_gridproperty" title="Link to this definition"></a></dt>
 <dd><p>Convert NNC transmissibility data to three GridProperty instances.</p>
-<p>Takes the NNC DataFrame produced by <code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code>
+<p>Takes the NNC DataFrame produced by
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code>
 and maps transmissibility values onto grid cells, producing one property per
 direction (I, J, K).</p>
 <p>For rows where DIRECTION contains <code class="docutils literal notranslate"><span class="pre">&quot;+&quot;</span></code>, the transmissibility value is
@@ -507,7 +508,7 @@ sub-cells map into the merged grid).</p>
 (<code class="docutils literal notranslate"><span class="pre">I+</span></code>, <code class="docutils literal notranslate"><span class="pre">I-</span></code>, <code class="docutils literal notranslate"><span class="pre">J+</span></code>, <code class="docutils literal notranslate"><span class="pre">J-</span></code>, <code class="docutils literal notranslate"><span class="pre">K+</span></code>, <code class="docutils literal notranslate"><span class="pre">K-</span></code>).</p></li>
 </ul>
 <p>This table can be passed to
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code> to compute NNC
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code> to compute NNC
 transmissibilities for the specified cell pairs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -559,7 +560,8 @@ and <code class="docutils literal notranslate"><span class="pre">DIRECTION</span
 <dt class="sig sig-object py" id="fmu.tools.nestedhybridgrid.nnc_to_gridproperty">
 <span class="sig-prename descclassname"><span class="pre">fmu.tools.nestedhybridgrid.</span></span><span class="sig-name descname"><span class="pre">nnc_to_gridproperty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nnc_df</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/nestedhybridgrid/nestedhybrid.html#nnc_to_gridproperty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.nestedhybridgrid.nnc_to_gridproperty" title="Link to this definition"></a></dt>
 <dd><p>Convert NNC transmissibility data to three GridProperty instances.</p>
-<p>Takes the NNC DataFrame produced by <code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code>
+<p>Takes the NNC DataFrame produced by
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code>
 and maps transmissibility values onto grid cells, producing one property per
 direction (I, J, K).</p>
 <p>For rows where DIRECTION contains <code class="docutils literal notranslate"><span class="pre">&quot;+&quot;</span></code>, the transmissibility value is

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nested Hybrid Grids &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
+  <title>Nested Hybrid Grids &mdash; fmu-tools 1.37.1.dev1+gca1844cbd documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e2c07e11"></script>
+      <script src="_static/documentation_options.js?v=7cbc18be"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -141,7 +141,7 @@ at this stage.</p></li>
 <li><p>Do rescaling from the original gridmodel (e.g. a finer geogrid) to the merged grid,
 e.g. by using software like RMS.</p></li>
 <li><p>Make another script, that computes transmissibilities with
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code> passing the NNC table.</p></li>
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code> passing the NNC table.</p></li>
 <li><p>Export the NNC transmissibilities for the flow simulator.</p></li>
 </ol>
 </section>
@@ -218,9 +218,10 @@ flow simulator:</p>
 <span class="n">permz</span> <span class="o">=</span> <span class="n">xtgeo</span><span class="o">.</span><span class="n">gridproperty_from_rms</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">GNAME</span><span class="p">,</span><span class="s2">"PERMZ"</span><span class="p">)</span>
 <span class="n">ntg</span>   <span class="o">=</span> <span class="n">xtgeo</span><span class="o">.</span><span class="n">gridproperty_from_rms</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">GNAME</span><span class="p">,</span><span class="s2">"NTG"</span><span class="p">)</span>  <span class="c1"># defaults to 1 if no NTG</span>
 
-<span class="c1"># compute transmissibilities. Note that flow simulators do this for the normal cells/faults</span>
-<span class="c1"># so strictly speaking, only nnc_hybrid is needed here.</span>
-<span class="n">tranx</span><span class="p">,</span> <span class="n">trany</span><span class="p">,</span> <span class="n">tranz</span><span class="p">,</span> <span class="n">nnc_fault</span><span class="p">,</span> <span class="n">nnc_hybrid</span><span class="p">,</span> <span class="n">rbnd</span> <span class="o">=</span> <span class="n">nested</span><span class="o">.</span><span class="n">get_transmissibilities</span><span class="p">(</span>
+<span class="c1"># Compute the NNC transmissibilities across the refinement boundary. Flow</span>
+<span class="c1"># simulators compute the ordinary cell-to-cell transmissibilities (including</span>
+<span class="c1"># faults) themselves, so only the nested hybrid NNCs are needed here.</span>
+<span class="n">nnc_hybrid</span> <span class="o">=</span> <span class="n">nested</span><span class="o">.</span><span class="n">get_nested_hybrid_nnc_transmissibilities</span><span class="p">(</span>
     <span class="n">permx</span><span class="p">,</span> <span class="n">permy</span><span class="p">,</span> <span class="n">permz</span><span class="p">,</span> <span class="n">ntg</span><span class="p">,</span> <span class="n">nnc_table</span><span class="o">=</span><span class="n">nnc_table</span>
 <span class="p">)</span>
 
@@ -264,7 +265,7 @@ xtgeo needs to compute transmissibilities across the refinement boundary. It is 
 </tr>
 </tbody>
 </table>
-<p>This table is passed to <code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_transmissibilities()</span></code> via the
+<p>This table is passed to <code class="xref py py-meth docutils literal notranslate"><span class="pre">xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities()</span></code> via the
 <code class="docutils literal notranslate"><span class="pre">nnc_table</span></code> parameter.  The transmissibility computation uses geometric
 face-overlap calculations (Sutherland–Hodgman algorithm) and two-point flux
 approximation (TPFA).</p>

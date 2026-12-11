@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fmu.tools.nestedhybridgrid.nestedhybrid &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
+  <title>fmu.tools.nestedhybridgrid.nestedhybrid &mdash; fmu-tools 1.37.1.dev1+gca1844cbd documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=e2c07e11"></script>
+      <script src="../../../../_static/documentation_options.js?v=7cbc18be"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -392,8 +392,8 @@
 
 <span class="sd">    The mapping is purely topological (index-based) — no geometric computation</span>
 <span class="sd">    is performed here.  The resulting table is intended to be passed to</span>
-<span class="sd">    :meth:`xtgeo.Grid.get_transmissibilities` so that it can compute the</span>
-<span class="sd">    actual transmissibility for each cell pair.</span>
+<span class="sd">    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` so that it can</span>
+<span class="sd">    compute the actual transmissibility for each cell pair.</span>
 
 <span class="sd">    Convention:</span>
 <span class="sd">        - ``I1, J1, K1`` is always the **mother** cell (1-based, merged grid).</span>
@@ -1037,7 +1037,7 @@
 <span class="sd">      (``I+``, ``I-``, ``J+``, ``J-``, ``K+``, ``K-``).</span>
 
 <span class="sd">    This table can be passed to</span>
-<span class="sd">    :meth:`xtgeo.Grid.get_transmissibilities` to compute NNC</span>
+<span class="sd">    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities` to compute NNC</span>
 <span class="sd">    transmissibilities for the specified cell pairs.</span>
 
 <span class="sd">    Args:</span>
@@ -1078,7 +1078,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">xtgeo</span><span class="o">.</span><span class="n">GridProperty</span><span class="p">,</span> <span class="n">xtgeo</span><span class="o">.</span><span class="n">GridProperty</span><span class="p">,</span> <span class="n">xtgeo</span><span class="o">.</span><span class="n">GridProperty</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Convert NNC transmissibility data to three GridProperty instances.</span>
 
-<span class="sd">    Takes the NNC DataFrame produced by :meth:`xtgeo.Grid.get_transmissibilities`</span>
+<span class="sd">    Takes the NNC DataFrame produced by</span>
+<span class="sd">    :meth:`xtgeo.Grid.get_nested_hybrid_nnc_transmissibilities`</span>
 <span class="sd">    and maps transmissibility values onto grid cells, producing one property per</span>
 <span class="sd">    direction (I, J, K).</span>
 
