@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fmu.tools.rms package &mdash; fmu-tools 1.36.1.dev7+gea284e1fd.d20261211 documentation</title>
+  <title>fmu.tools.rms package &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=38cad307"></script>
+      <script src="_static/documentation_options.js?v=e2c07e11"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -55,6 +55,7 @@
 <li class="toctree-l1"><a class="reference internal" href="nestedhybridgrid.html">Nested Hybrid Grids</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_rft_ertobs.html">create_rft_ertobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_fluid_contacts_from_grid.html">rms.create_fluid_contacts_from_grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rms_wells_copy.html">rms.copy_rft_wells and rms.copy_branched_wells</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rename_rms_scripts.html">rms.rename_rms_scripts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rms_import_localmodule.html">rms.import_localmodule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="generate_bw_per_facies.html">rms.create_bw_per_facies</a></li>
@@ -1780,6 +1781,154 @@ concerns, oil, gas or the “total” phase.</p>
 </dd></dl>
 
 </section>
+<section id="module-fmu.tools.rms.wells_copy">
+<span id="fmu-tools-rms-wells-copy-module"></span><h2>fmu.tools.rms.wells_copy module<a class="headerlink" href="#module-fmu.tools.rms.wells_copy" title="Link to this heading"></a></h2>
+<p>Copy wells in an RMS project: RFT wells and branched wells.</p>
+<p>The functions here are intended to be called from a Python job in RMS. The source wells
+are assumed to be flat, i.e. a single wellbore without sidetrack wellbores. Copying
+source wells that already have sidetracks is not tested.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#fmu.tools.rms.wells_copy.copy_rft_wells" title="fmu.tools.rms.wells_copy.copy_rft_wells"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy_rft_wells()</span></code></a> makes copies of wells with a name prefix (e.g. <code class="docutils literal notranslate"><span class="pre">RFT_</span></code>),
+based on an alias file.</p></li>
+<li><p><a class="reference internal" href="#fmu.tools.rms.wells_copy.copy_branched_wells" title="fmu.tools.rms.wells_copy.copy_branched_wells"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy_branched_wells()</span></code></a> makes one new well per main well in a branch file,
+where all branches are copied as wellbores into the new well.</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.wells_copy.read_rft_well_names">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.wells_copy.</span></span><span class="sig-name descname"><span class="pre">read_rft_well_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alias_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'RFT_'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#read_rft_well_names"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.wells_copy.read_rft_well_names" title="Link to this definition"></a></dt>
+<dd><p>Return unique names starting with prefix, from the first column in alias file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>alias_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Alias file (first column is the RMS name, other columns are
+not used).</p></li>
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Prefix identifying RFT wells in the first column.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.wells_copy.parse_branch_file">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.wells_copy.</span></span><span class="sig-name descname"><span class="pre">parse_branch_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">branch_file</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#parse_branch_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.wells_copy.parse_branch_file" title="Link to this definition"></a></dt>
+<dd><p>Read a branch file and return <code class="docutils literal notranslate"><span class="pre">{main</span> <span class="pre">well:</span> <span class="pre">{branch:</span> <span class="pre">parent}}</span></code>.</p>
+<p>The file has the format:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">BRANCHES</span> <span class="n">mainwell</span>
+    <span class="n">branch1</span>    <span class="n">mainwell</span>
+    <span class="n">branch2</span>    <span class="n">branch1</span>
+<span class="o">/</span>
+</pre></div>
+</div>
+<p>A third column with a branch tie (MD) is allowed, for compatibility with older
+files, but it is ignored. Blanks or commas separates values, names can be quoted,
+and <code class="docutils literal notranslate"><span class="pre">#</span></code> starts a comment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>branch_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Path to the branch file.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the file has invalid content, including repeated BRANCHES
+    blocks for the same main well and repeated branch names in a block.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.wells_copy.branch_levels">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.wells_copy.</span></span><span class="sig-name descname"><span class="pre">branch_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mainwell</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parents</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#branch_levels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.wells_copy.branch_levels" title="Link to this definition"></a></dt>
+<dd><p>Return branch names per level, starting with branches of the main well.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mainwell</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Name of the main well.</p></li>
+<li><p><strong>parents</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Dictionary <code class="docutils literal notranslate"><span class="pre">{branch:</span> <span class="pre">parent}</span></code> for the main well.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the main well is also a branch, or if a branch cannot be
+    reached from the main well.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.wells_copy.copy_rft_wells">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.wells_copy.</span></span><span class="sig-name descname"><span class="pre">copy_rft_wells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alias_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'RFT_'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#copy_rft_wells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.wells_copy.copy_rft_wells" title="Link to this definition"></a></dt>
+<dd><p>Create copies of wells for RFT, named prefix + original name.</p>
+<p>The RFT wells are listed in the first column of the alias file, e.g.
+<code class="docutils literal notranslate"><span class="pre">RFT_A1</span></code> for the well <code class="docutils literal notranslate"><span class="pre">A1</span></code>. Existing wells with these names are deleted
+first. Other wells starting with the prefix are left untouched, but reported.
+Logs are not copied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></span>) – The RMS project (<code class="docutils literal notranslate"><span class="pre">project</span></code> in RMS Python jobs).</p></li>
+<li><p><strong>alias_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Alias file where RFT wells are listed in the first column.</p></li>
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Prefix identifying the RFT wells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Names of the created RFT wells.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If prefix is empty, or if a new well name equals a source well.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.wells_copy.copy_branched_wells">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.wells_copy.</span></span><span class="sig-name descname"><span class="pre">copy_branched_wells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MLW_'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trajectory_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#copy_branched_wells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.wells_copy.copy_branched_wells" title="Link to this definition"></a></dt>
+<dd><p>Create branched wells from wells organised flat in the RMS project.</p>
+<p>For each main well in the branch file, a new well named prefix + main well is
+created, with wellbores prefix + branch for every branch. The full trajectory
+of each branch is copied as a sidetrack of the trajectory (of type
+<code class="docutils literal notranslate"><span class="pre">trajectory_type</span></code>) in the parent wellbore. Logs are not copied.</p>
+<p>Example: well A, B and C exist in the project. The branch file states that B and
+C are branches to A. With prefix <code class="docutils literal notranslate"><span class="pre">MLW_</span></code> the new well <code class="docutils literal notranslate"><span class="pre">MLW_A</span></code> is created, with
+wellbores <code class="docutils literal notranslate"><span class="pre">MLW_A</span></code>, <code class="docutils literal notranslate"><span class="pre">MLW_B</span></code> and <code class="docutils literal notranslate"><span class="pre">MLW_C</span></code>.</p>
+<p>Existing wells with the new names are deleted first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></span>) – The RMS project (<code class="docutils literal notranslate"><span class="pre">project</span></code> in RMS Python jobs).</p></li>
+<li><p><strong>branch_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Branch file, see <a class="reference internal" href="#fmu.tools.rms.wells_copy.parse_branch_file" title="fmu.tools.rms.wells_copy.parse_branch_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_branch_file()</span></code></a> for format.</p></li>
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Prefix for the new wells and wellbores (default <code class="docutils literal notranslate"><span class="pre">MLW_</span></code>).</p></li>
+<li><p><strong>trajectory_type</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) – Name of the trajectory in the parent wellbore that branches
+are attached to. May be omitted when the parent has a single trajectory.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Names of the created wells.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If prefix is empty, if a new well name equals a source well, or
+    if wells in the branch file are missing in the project, or if the
+    branches of a main well are not connected to it.</p></li>
+<li><p><strong>RuntimeError</strong> – If any branched well could not be created. All wells are
+    attempted, and the message lists the error for each failed well.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-fmu.tools.rms.zone_mapping">
 <span id="fmu-tools-rms-zone-mapping-module"></span><h2>fmu.tools.rms.zone_mapping module<a class="headerlink" href="#module-fmu.tools.rms.zone_mapping" title="Link to this heading"></a></h2>
 <dl class="py class">
@@ -2020,6 +2169,74 @@ using pandas.Series.apply()</p></li>
 </pre></div>
 </div>
 <p>or the same using a lambda expression.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.copy_branched_wells">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.</span></span><span class="sig-name descname"><span class="pre">copy_branched_wells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MLW_'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trajectory_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#copy_branched_wells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.copy_branched_wells" title="Link to this definition"></a></dt>
+<dd><p>Create branched wells from wells organised flat in the RMS project.</p>
+<p>For each main well in the branch file, a new well named prefix + main well is
+created, with wellbores prefix + branch for every branch. The full trajectory
+of each branch is copied as a sidetrack of the trajectory (of type
+<code class="docutils literal notranslate"><span class="pre">trajectory_type</span></code>) in the parent wellbore. Logs are not copied.</p>
+<p>Example: well A, B and C exist in the project. The branch file states that B and
+C are branches to A. With prefix <code class="docutils literal notranslate"><span class="pre">MLW_</span></code> the new well <code class="docutils literal notranslate"><span class="pre">MLW_A</span></code> is created, with
+wellbores <code class="docutils literal notranslate"><span class="pre">MLW_A</span></code>, <code class="docutils literal notranslate"><span class="pre">MLW_B</span></code> and <code class="docutils literal notranslate"><span class="pre">MLW_C</span></code>.</p>
+<p>Existing wells with the new names are deleted first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></span>) – The RMS project (<code class="docutils literal notranslate"><span class="pre">project</span></code> in RMS Python jobs).</p></li>
+<li><p><strong>branch_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Branch file, see <code class="xref py py-func docutils literal notranslate"><span class="pre">parse_branch_file()</span></code> for format.</p></li>
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Prefix for the new wells and wellbores (default <code class="docutils literal notranslate"><span class="pre">MLW_</span></code>).</p></li>
+<li><p><strong>trajectory_type</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) – Name of the trajectory in the parent wellbore that branches
+are attached to. May be omitted when the parent has a single trajectory.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Names of the created wells.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If prefix is empty, if a new well name equals a source well, or
+    if wells in the branch file are missing in the project, or if the
+    branches of a main well are not connected to it.</p></li>
+<li><p><strong>RuntimeError</strong> – If any branched well could not be created. All wells are
+    attempted, and the message lists the error for each failed well.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fmu.tools.rms.copy_rft_wells">
+<span class="sig-prename descclassname"><span class="pre">fmu.tools.rms.</span></span><span class="sig-name descname"><span class="pre">copy_rft_wells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alias_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'RFT_'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fmu/tools/rms/wells_copy.html#copy_rft_wells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fmu.tools.rms.copy_rft_wells" title="Link to this definition"></a></dt>
+<dd><p>Create copies of wells for RFT, named prefix + original name.</p>
+<p>The RFT wells are listed in the first column of the alias file, e.g.
+<code class="docutils literal notranslate"><span class="pre">RFT_A1</span></code> for the well <code class="docutils literal notranslate"><span class="pre">A1</span></code>. Existing wells with these names are deleted
+first. Other wells starting with the prefix are left untouched, but reported.
+Logs are not copied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></span>) – The RMS project (<code class="docutils literal notranslate"><span class="pre">project</span></code> in RMS Python jobs).</p></li>
+<li><p><strong>alias_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></span>) – Alias file where RFT wells are listed in the first column.</p></li>
+<li><p><strong>prefix</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Prefix identifying the RFT wells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Names of the created RFT wells.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If prefix is empty, or if a new well name equals a source well.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fmu.tools package &mdash; fmu-tools 1.36.1.dev7+gea284e1fd.d20261211 documentation</title>
+  <title>fmu.tools package &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=38cad307"></script>
+      <script src="_static/documentation_options.js?v=e2c07e11"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -55,6 +55,7 @@
 <li class="toctree-l1"><a class="reference internal" href="nestedhybridgrid.html">Nested Hybrid Grids</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_rft_ertobs.html">create_rft_ertobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_fluid_contacts_from_grid.html">rms.create_fluid_contacts_from_grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rms_wells_copy.html">rms.copy_rft_wells and rms.copy_branched_wells</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rename_rms_scripts.html">rms.rename_rms_scripts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rms_import_localmodule.html">rms.import_localmodule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="generate_bw_per_facies.html">rms.create_bw_per_facies</a></li>
@@ -581,6 +582,14 @@
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.volumetrics.rmsvolumetrics2csv_main"><code class="docutils literal notranslate"><span class="pre">rmsvolumetrics2csv_main()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="fmu.tools.rms.html#module-fmu.tools.rms.wells_copy">fmu.tools.rms.wells_copy module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.read_rft_well_names"><code class="docutils literal notranslate"><span class="pre">read_rft_well_names()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.parse_branch_file"><code class="docutils literal notranslate"><span class="pre">parse_branch_file()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.branch_levels"><code class="docutils literal notranslate"><span class="pre">branch_levels()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.copy_rft_wells"><code class="docutils literal notranslate"><span class="pre">copy_rft_wells()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.copy_branched_wells"><code class="docutils literal notranslate"><span class="pre">copy_branched_wells()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="fmu.tools.rms.html#module-fmu.tools.rms.zone_mapping">fmu.tools.rms.zone_mapping module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.zone_mapping.ZoneMapping"><code class="docutils literal notranslate"><span class="pre">ZoneMapping</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.zone_mapping.ZoneMapping.validate_zone_number_for_grid"><code class="docutils literal notranslate"><span class="pre">ZoneMapping.validate_zone_number_for_grid()</span></code></a></li>
@@ -608,6 +617,8 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="fmu.tools.rms.html#module-fmu.tools.rms">Module contents</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.rmsvolumetrics_txt2df"><code class="docutils literal notranslate"><span class="pre">rmsvolumetrics_txt2df()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.copy_branched_wells"><code class="docutils literal notranslate"><span class="pre">copy_branched_wells()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.copy_rft_wells"><code class="docutils literal notranslate"><span class="pre">copy_rft_wells()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.import_localmodule"><code class="docutils literal notranslate"><span class="pre">import_localmodule()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.generate_petro_jobs"><code class="docutils literal notranslate"><span class="pre">generate_petro_jobs()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="fmu.tools.rms.html#fmu.tools.rms.create_bw_per_facies"><code class="docutils literal notranslate"><span class="pre">create_bw_per_facies()</span></code></a></li>

@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; fmu-tools 1.36.1.dev7+gea284e1fd.d20261211 documentation</title>
+  <title>Index &mdash; fmu-tools 1.36.1.dev8+g4d867f777 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=38cad307"></script>
+      <script src="_static/documentation_options.js?v=e2c07e11"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="nestedhybridgrid.html">Nested Hybrid Grids</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_rft_ertobs.html">create_rft_ertobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="create_fluid_contacts_from_grid.html">rms.create_fluid_contacts_from_grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rms_wells_copy.html">rms.copy_rft_wells and rms.copy_branched_wells</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rename_rms_scripts.html">rms.rename_rms_scripts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rms_import_localmodule.html">rms.import_localmodule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="generate_bw_per_facies.html">rms.create_bw_per_facies</a></li>
@@ -190,6 +191,8 @@
 </li>
       <li><a href="fmu.tools.nestedhybridgrid.html#fmu.tools.nestedhybridgrid.nestedhybrid.BoundingBox">BoundingBox (class in fmu.tools.nestedhybridgrid.nestedhybrid)</a>
 </li>
+      <li><a href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.branch_levels">branch_levels() (in module fmu.tools.rms.wells_copy)</a>
+</li>
       <li><a href="fmu.tools.qcdata.html#fmu.tools.qcdata.QCData.bwells">bwells (fmu.tools.qcdata.QCData property)</a>
 
       <ul>
@@ -250,16 +253,28 @@
         <li><a href="fmu.tools.properties.html#fmu.tools.properties.swfunction.SwFunction.compute">(fmu.tools.properties.swfunction.SwFunction method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.ConfigData.config">config (fmu.tools.ensembles.ensemble_well_props.ConfigData attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.ConfigData">ConfigData (class in fmu.tools.ensembles.ensemble_well_props)</a>
 </li>
+      <li><a href="fmu.tools.rms.html#fmu.tools.rms.copy_branched_wells">copy_branched_wells() (in module fmu.tools.rms)</a>
+
+      <ul>
+        <li><a href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.copy_branched_wells">(in module fmu.tools.rms.wells_copy)</a>
+</li>
+      </ul></li>
       <li><a href="fmu.tools.rms.html#fmu.tools.rms.copy_rms_param_to_ertbox_grid.copy_from_geo_to_ertbox_grid">copy_from_geo_to_ertbox_grid() (in module fmu.tools.rms.copy_rms_param_to_ertbox_grid)</a>
 </li>
       <li><a href="fmu.tools.rms.html#fmu.tools.rms.copy_rms_param_to_ertbox_grid.copy_parameters_for_zone">copy_parameters_for_zone() (in module fmu.tools.rms.copy_rms_param_to_ertbox_grid)</a>
 </li>
+      <li><a href="fmu.tools.rms.html#fmu.tools.rms.copy_rft_wells">copy_rft_wells() (in module fmu.tools.rms)</a>
+
+      <ul>
+        <li><a href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.copy_rft_wells">(in module fmu.tools.rms.wells_copy)</a>
+</li>
+      </ul></li>
       <li><a href="fmu.tools.rms.html#fmu.tools.rms.copy_rms_param">copy_rms_param() (in module fmu.tools.rms)</a>
 
       <ul>
@@ -539,8 +554,6 @@
         <li><a href="fmu.tools.qcdata.html#module-fmu.tools.qcdata.qcdata">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     fmu.tools.qcforward
 
@@ -548,6 +561,8 @@
         <li><a href="fmu.tools.qcforward.html#module-fmu.tools.qcforward">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     fmu.tools.qcforward.qcforward
 
@@ -630,6 +645,13 @@
 
       <ul>
         <li><a href="fmu.tools.rms.html#module-fmu.tools.rms.volumetrics">module</a>
+</li>
+      </ul></li>
+      <li>
+    fmu.tools.rms.wells_copy
+
+      <ul>
+        <li><a href="fmu.tools.rms.html#module-fmu.tools.rms.wells_copy">module</a>
 </li>
       </ul></li>
       <li>
@@ -1050,6 +1072,8 @@
 </li>
         <li><a href="fmu.tools.rms.html#module-fmu.tools.rms.volumetrics">fmu.tools.rms.volumetrics</a>
 </li>
+        <li><a href="fmu.tools.rms.html#module-fmu.tools.rms.wells_copy">fmu.tools.rms.wells_copy</a>
+</li>
         <li><a href="fmu.tools.rms.html#module-fmu.tools.rms.zone_mapping">fmu.tools.rms.zone_mapping</a>
 </li>
         <li><a href="fmu.tools.utilities.html#module-fmu.tools.utilities">fmu.tools.utilities</a>
@@ -1155,6 +1179,8 @@
         <li><a href="fmu.tools.qcdata.html#fmu.tools.qcdata.qcdata.QCData.parse">(fmu.tools.qcdata.qcdata.QCData method)</a>
 </li>
       </ul></li>
+      <li><a href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.parse_branch_file">parse_branch_file() (in module fmu.tools.rms.wells_copy)</a>
+</li>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.parse_config">parse_config() (in module fmu.tools.ensembles.ensemble_well_props)</a>
 </li>
       <li><a href="fmu.tools.qcdata.html#fmu.tools.qcdata.QCData.parse_project">parse_project() (fmu.tools.qcdata.QCData method)</a>
@@ -1169,10 +1195,10 @@
 </li>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.process_ensemble">process_ensemble() (in module fmu.tools.ensembles.ensemble_well_props)</a>
 </li>
-      <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps.process_ensemble_avglogs">process_ensemble_avglogs() (fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps.process_ensemble_avglogs">process_ensemble_avglogs() (fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps method)</a>
+</li>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps.process_ensemble_cumlen">process_ensemble_cumlen() (fmu.tools.ensembles.ensemble_well_props.EnsembleWellProps method)</a>
 </li>
       <li><a href="fmu.tools.properties.html#fmu.tools.properties.SwFunction.project">project (fmu.tools.properties.SwFunction attribute)</a>
@@ -1233,6 +1259,8 @@
         <li><a href="fmu.tools.qcdata.html#fmu.tools.qcdata.qcdata.QCData.read_gridprops">(fmu.tools.qcdata.qcdata.QCData method)</a>
 </li>
       </ul></li>
+      <li><a href="fmu.tools.rms.html#fmu.tools.rms.wells_copy.read_rft_well_names">read_rft_well_names() (in module fmu.tools.rms.wells_copy)</a>
+</li>
       <li><a href="fmu.tools.rms.html#fmu.tools.rms.generate_petro_jobs_for_field_update.read_specification_file">read_specification_file() (in module fmu.tools.rms.generate_petro_jobs_for_field_update)</a>
 </li>
       <li><a href="fmu.tools.qcdata.html#fmu.tools.qcdata.QCData.read_wells">read_wells() (fmu.tools.qcdata.QCData method)</a>
@@ -1255,10 +1283,10 @@
 </li>
       <li><a href="fmu.tools.fipmapper.html#fmu.tools.fipmapper.fipmapper.FipMapper.regzone2fip">regzone2fip() (fmu.tools.fipmapper.fipmapper.FipMapper method)</a>
 </li>
-      <li><a href="fmu.tools.fipmapper.html#fmu.tools.fipmapper.fipmapper.regzonefips_in_set">regzonefips_in_set() (in module fmu.tools.fipmapper.fipmapper)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="fmu.tools.fipmapper.html#fmu.tools.fipmapper.fipmapper.regzonefips_in_set">regzonefips_in_set() (in module fmu.tools.fipmapper.fipmapper)</a>
+</li>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.ConfigData.report_avg_file">report_avg_file (fmu.tools.ensembles.ensemble_well_props.ConfigData attribute)</a>
 </li>
       <li><a href="fmu.tools.ensembles.html#fmu.tools.ensembles.ensemble_well_props.ConfigData.report_cum_file">report_cum_file (fmu.tools.ensembles.ensemble_well_props.ConfigData attribute)</a>
