@@ -45,8 +45,9 @@ The documentation can be found at
 
 This software is released under the LGPLv3 license.
 
+## Trademark Notice and Disclaimer
+
 > [!NOTE]
-> #### Trademark Notice and Disclaimer
 > **Aspen RMS™** is a registered trademark of [Aspen Technology, Inc.](https://www.aspentech.com/en)
 > (AspenTech). Use of RMS™ is governed by AspenTech's licensing terms and
 > conditions. It is proprietary software and is neither open-source nor free. A
