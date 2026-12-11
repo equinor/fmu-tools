@@ -44,3 +44,14 @@ The documentation can be found at
 ## License
 
 This software is released under the LGPLv3 license.
+
+## Trademark Notice and Disclaimer
+
+> [!NOTE]
+> **Aspen RMS™** is a registered trademark of [Aspen Technology, Inc.](https://www.aspentech.com/en)
+> (AspenTech). Use of RMS™ is governed by AspenTech's licensing terms and
+> conditions. It is proprietary software and is neither open-source nor free. A
+> valid license agreement with AspenTech is required for its use.
+>
+> **fmu-tools** is an independent project developed by Equinor and is neither
+> produced by nor affiliated with AspenTech.
