@@ -52,5 +52,5 @@ This software is released under the LGPLv3 license.
 > conditions. It is proprietary software and is neither open-source nor free. A
 > valid license agreement with AspenTech is required for its use.
 >
-> **fmu-settings** is an independent project developed by Equinor and is neither
+> **fmu-tools** is an independent project developed by Equinor and is neither
 > produced by nor affiliated with AspenTech.
