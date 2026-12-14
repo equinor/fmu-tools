@@ -85,3 +85,10 @@ separate wells in the project, and the branch file is:
 With prefix ``MLW_``, the well ``MLW_WELLA_Y1`` is created with the wellbores
 ``MLW_WELLA_Y1``, ``MLW_WELLA_Y2``, ``MLW_WELLA_Y3`` and ``MLW_WELLA_Y4``, where
 ``MLW_WELLA_Y4`` is a branch of ``MLW_WELLA_Y3``.
+
+Each branch is copied in full, starting from its first survey point, and attached to its
+parent trajectory. Due to floating point rounding of the RKB, a branch may start
+marginally before the first MD of its parent (for example MD 0 versus 2e-11), which RMS
+rejects with "Tie-in point has no intersection on parent trajectory". If the difference
+is at most 1 mm, the first MD of the branch is set to that of the parent and an ``INFO``
+line is printed. Larger differences are not adjusted and result in an error.
