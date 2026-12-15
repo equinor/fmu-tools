@@ -221,9 +221,7 @@ def _from_md(series: Any, points: Any, md_min: float) -> Any:
     return np.vstack([first, points])
 
 
-def _snap_first_md(
-    points: Any, calculation_type: Any, parent_traj: Any, label: str
-) -> Any:
+def _snap_first_md(points: Any, parent_traj: Any, label: str) -> Any:
     """Return points with first MD set to the parent's first MD if just below it.
 
     RMS requires the first point of a sidetrack to be on the parent trajectory. Float
@@ -231,11 +229,8 @@ def _snap_first_md(
     of the trajectory it branches from by a negligible amount. If the branch starts
     marginally before the parent (e.g. MD 0 vs 2e-11), RMS rejects it with "Tie-in
     point has no intersection on parent trajectory". Starting marginally after the
-    parent is fine and left untouched.
+    parent is fine and left untouched. Points must have an MD column.
     """
-    if calculation_type == rmsapi.SurveyPointCalculationType.points:
-        return points  # No MD column, RMS derives it
-
     parent_md = float(parent_traj.survey_point_series.get_survey_points()[0][0])
     first_md = float(points[0][0])
     if 0 < parent_md - first_md <= _MD_SNAP_TOLERANCE:
@@ -298,12 +293,11 @@ def _copy_trajectories(
             )
             continue
 
-        if parent_traj is not None:
+        # Points without an MD column need no snapping, RMS derives the MD
+        has_md = src_series.calculation_type != rmsapi.SurveyPointCalculationType.points
+        if parent_traj is not None and has_md:
             points = _snap_first_md(
-                points,
-                src_series.calculation_type,
-                parent_traj,
-                f"{dst_wellbore.name} / {src_traj.name}",
+                points, parent_traj, f"{dst_wellbore.name} / {src_traj.name}"
             )
 
         if parent_traj is None:
