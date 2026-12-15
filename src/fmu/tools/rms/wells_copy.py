@@ -236,11 +236,7 @@ def _snap_first_md(
     if calculation_type == rmsapi.SurveyPointCalculationType.points:
         return points  # No MD column, RMS derives it
 
-    parent_points = parent_traj.survey_point_series.get_survey_points()
-    if len(parent_points) == 0:
-        return points
-
-    parent_md = float(parent_points[0][0])
+    parent_md = float(parent_traj.survey_point_series.get_survey_points()[0][0])
     first_md = float(points[0][0])
     if 0 < parent_md - first_md <= _MD_SNAP_TOLERANCE:
         print(
