@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fmu.tools.rms.wells_copy &mdash; fmu-tools 1.37.1.dev3+g30834e53d.d20261215 documentation</title>
+  <title>fmu.tools.rms.wells_copy &mdash; fmu-tools 1.37.1.dev4+g2eeee2f43 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=e9aa2ada"></script>
+      <script src="../../../../_static/documentation_options.js?v=2a91b3e4"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -148,6 +148,10 @@
         <span class="kn">import</span><span class="w"> </span><span class="nn">roxar</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rmsapi</span>
 <span class="k">else</span><span class="p">:</span>
     <span class="k">pass</span>
+
+<span class="c1"># Largest difference in first MD (m) between a branch and its parent that is treated as</span>
+<span class="c1"># rounding noise</span>
+<span class="n">_MD_SNAP_TOLERANCE</span> <span class="o">=</span> <span class="mf">1e-3</span>
 
 <span class="n">_TERM_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"</span><span class="se">\"</span><span class="s2">([^</span><span class="se">\"</span><span class="s2">]*)</span><span class="se">\"</span><span class="s2">|'([^']*)'|([^\s,]+)"</span><span class="p">)</span>
 
@@ -319,6 +323,28 @@
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">first</span><span class="p">,</span> <span class="n">points</span><span class="p">])</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_snap_first_md</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">parent_traj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return points with first MD set to the parent's first MD if just below it.</span>
+
+<span class="sd">    RMS requires the first point of a sidetrack to be on the parent trajectory. Float</span>
+<span class="sd">    rounding of the RKB can make the first MD of a trajectory differ from the first MD</span>
+<span class="sd">    of the trajectory it branches from by a negligible amount. If the branch starts</span>
+<span class="sd">    marginally before the parent (e.g. MD 0 vs 2e-11), RMS rejects it with "Tie-in</span>
+<span class="sd">    point has no intersection on parent trajectory". Starting marginally after the</span>
+<span class="sd">    parent is fine and left untouched. Points must have an MD column.</span>
+<span class="sd">    """</span>
+    <span class="n">parent_md</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parent_traj</span><span class="o">.</span><span class="n">survey_point_series</span><span class="o">.</span><span class="n">get_survey_points</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">first_md</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">parent_md</span> <span class="o">-</span> <span class="n">first_md</span> <span class="o">&lt;=</span> <span class="n">_MD_SNAP_TOLERANCE</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"INFO: </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: first MD </span><span class="si">{</span><span class="n">first_md</span><span class="si">!r}</span><span class="s2"> set to parent first MD "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent_md</span><span class="si">!r}</span><span class="s2"> (difference </span><span class="si">{</span><span class="n">parent_md</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first_md</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> m)"</span>
+        <span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">points</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">parent_md</span>
+    <span class="k">return</span> <span class="n">points</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_copy_trajectories</span><span class="p">(</span>
     <span class="n">dst_wellbore</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">src_wellbore</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -368,6 +394,13 @@
                 <span class="sa">f</span><span class="s2">"Wellbore: </span><span class="si">{</span><span class="n">src_traj</span><span class="o">.</span><span class="n">wellbore</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
             <span class="k">continue</span>
+
+        <span class="c1"># Points without an MD column need no snapping, RMS derives the MD</span>
+        <span class="n">has_md</span> <span class="o">=</span> <span class="n">src_series</span><span class="o">.</span><span class="n">calculation_type</span> <span class="o">!=</span> <span class="n">rmsapi</span><span class="o">.</span><span class="n">SurveyPointCalculationType</span><span class="o">.</span><span class="n">points</span>
+        <span class="k">if</span> <span class="n">parent_traj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">has_md</span><span class="p">:</span>
+            <span class="n">points</span> <span class="o">=</span> <span class="n">_snap_first_md</span><span class="p">(</span>
+                <span class="n">points</span><span class="p">,</span> <span class="n">parent_traj</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dst_wellbore</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">src_traj</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">parent_traj</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">dst_traj</span> <span class="o">=</span> <span class="n">dst_wellbore</span><span class="o">.</span><span class="n">trajectories</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">src_traj</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -506,9 +539,15 @@
 
             <span class="n">parent_traj</span> <span class="o">=</span> <span class="n">_parent_trajectory</span><span class="p">(</span><span class="n">parent_wellbore</span><span class="p">,</span> <span class="n">trajectory_type</span><span class="p">)</span>
             <span class="n">wellbore</span> <span class="o">=</span> <span class="n">parent_wellbore</span><span class="o">.</span><span class="n">wellbores</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">name</span><span class="p">)</span>
-            <span class="n">copied</span> <span class="o">=</span> <span class="n">_copy_trajectories</span><span class="p">(</span>
-                <span class="n">wellbore</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">wells</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">wellbore</span><span class="p">,</span> <span class="n">parent_traj</span><span class="p">,</span> <span class="n">md_min</span><span class="o">=</span><span class="mf">0.0</span>
-            <span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">copied</span> <span class="o">=</span> <span class="n">_copy_trajectories</span><span class="p">(</span>
+                    <span class="n">wellbore</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">wells</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">wellbore</span><span class="p">,</span> <span class="n">parent_traj</span><span class="p">,</span> <span class="n">md_min</span><span class="o">=</span><span class="mf">0.0</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Cannot create wellbore </span><span class="si">{</span><span class="n">prefix</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="si">}</span><span class="s2"> below "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent_wellbore</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
             <span class="k">if</span> <span class="n">copied</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"Cannot create wellbore </span><span class="si">{</span><span class="n">prefix</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="si">}</span><span class="s2">: "</span>

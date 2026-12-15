@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rms.copy_rft_wells and rms.copy_branched_wells &mdash; fmu-tools 1.37.1.dev3+g30834e53d.d20261215 documentation</title>
+  <title>rms.copy_rft_wells and rms.copy_branched_wells &mdash; fmu-tools 1.37.1.dev4+g2eeee2f43 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e9aa2ada"></script>
+      <script src="_static/documentation_options.js?v=2a91b3e4"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -170,6 +170,12 @@ separate wells in the project, and the branch file is:</p>
 <p>With prefix <code class="docutils literal notranslate"><span class="pre">MLW_</span></code>, the well <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y1</span></code> is created with the wellbores
 <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y1</span></code>, <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y2</span></code>, <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y3</span></code> and <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y4</span></code>, where
 <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y4</span></code> is a branch of <code class="docutils literal notranslate"><span class="pre">MLW_WELLA_Y3</span></code>.</p>
+<p>Each branch is copied in full, starting from its first survey point, and attached to its
+parent trajectory. Due to floating point rounding of the RKB, a branch may start
+marginally before the first MD of its parent (for example MD 0 versus 2e-11), which RMS
+rejects with “Tie-in point has no intersection on parent trajectory”. If the difference
+is at most 1 mm, the first MD of the branch is set to that of the parent and an <code class="docutils literal notranslate"><span class="pre">INFO</span></code>
+line is printed. Larger differences are not adjusted and result in an error.</p>
 </section>
 </section>
 
