@@ -401,6 +401,75 @@ def test_copy_branched_well_requires_trajectory_type_when_ambiguous(monkeypatch)
         wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", None)
 
 
+def _sidetrack_set_calls(monkeypatch, parent_rows, calculation_type_name="surveys"):
+    types = _fake_rmsapi(monkeypatch)
+    calculation_type = getattr(types, calculation_type_name)
+    src = _Wellbore("B", None)
+    _add_source_trajectory(src, "T", _Series(calculation_type, ROWS))
+    dst = _Wellbore("MLW_B", None)
+    parent = _Trajectory("T", _Series(calculation_type, parent_rows), None)
+
+    wells_copy._copy_trajectories(dst, src, parent, md_min=0.0)
+
+    return dst.trajectories["T"].survey_point_series.set_calls
+
+
+def test_copy_trajectories_snaps_first_md_to_parent(monkeypatch):
+    parent_rows = [[2.1e-11, 0, 0, 100.0, 200.0, 0.0], [10.0, 5, 90, 1, 2, 10.0]]
+
+    ((name, points),) = _sidetrack_set_calls(monkeypatch, parent_rows)
+
+    assert name == "set_surveys"
+    assert points[0][0] == 2.1e-11
+    assert [row[0] for row in points[1:]] == [10.0, 20.0]
+
+
+def test_copy_trajectories_does_not_snap_branch_starting_after_parent(monkeypatch):
+    parent_rows = [[-1.5e-6, 0, 0, 100.0, 200.0, 0.0], [10.0, 5, 90, 1, 2, 10.0]]
+
+    ((_, points),) = _sidetrack_set_calls(monkeypatch, parent_rows)
+
+    assert points[0][0] == 0.0
+
+
+def test_copy_trajectories_does_not_snap_larger_md_difference(monkeypatch):
+    parent_rows = [[0.5, 0, 0, 100.0, 200.0, 0.0], [10.0, 5, 90, 1, 2, 10.0]]
+
+    ((_, points),) = _sidetrack_set_calls(monkeypatch, parent_rows)
+
+    assert points[0][0] == 0.0
+
+
+def test_copy_trajectories_ignores_snapping_for_points_without_md(monkeypatch):
+    parent_rows = [[2.1e-11, 0, 0, 100.0, 200.0, 0.0]]
+
+    ((name, points),) = _sidetrack_set_calls(monkeypatch, parent_rows, "points")
+
+    assert name == "set_points"
+    assert points == [row[3:6] for row in ROWS]
+
+
+def test_copy_branched_well_names_failing_branch(monkeypatch):
+    types = _fake_rmsapi(monkeypatch)
+    project = SimpleNamespace(wells=_RmsWells())
+    for name in ["W1", "W2"]:
+        _add_source_trajectory(
+            project.wells.create(name).wellbore, "Planned", _Series(types.points, ROWS)
+        )
+
+    original = wells_copy._copy_trajectories
+
+    def fail_for_sidetracks(dst, src, dst_parent_traj=None, md_min=None):
+        if dst_parent_traj is not None:
+            raise ValueError("Tie-in point has no intersection on parent trajectory")
+        return original(dst, src, dst_parent_traj, md_min)
+
+    monkeypatch.setattr(wells_copy, "_copy_trajectories", fail_for_sidetracks)
+
+    with pytest.raises(ValueError, match="MLW_W2 below MLW_W1: Tie-in point"):
+        wells_copy._copy_branched_well(project, "W1", {"W2": "W1"}, "MLW_", "Planned")
+
+
 def test_branch_levels():
     parents = {"C": "B", "B": "A", "D": "A", "E": "C"}
 

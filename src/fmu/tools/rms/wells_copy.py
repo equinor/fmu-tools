@@ -56,6 +56,10 @@ if ROXAR:
 else:
     pass
 
+# Largest difference in first MD (m) between a branch and its parent that is treated as
+# rounding noise
+_MD_SNAP_TOLERANCE = 1e-3
+
 _TERM_PATTERN = re.compile(r"\"([^\"]*)\"|'([^']*)'|([^\s,]+)")
 
 
@@ -217,6 +221,28 @@ def _from_md(series: Any, points: Any, md_min: float) -> Any:
     return np.vstack([first, points])
 
 
+def _snap_first_md(points: Any, parent_traj: Any, label: str) -> Any:
+    """Return points with first MD set to the parent's first MD if just below it.
+
+    RMS requires the first point of a sidetrack to be on the parent trajectory. Float
+    rounding of the RKB can make the first MD of a trajectory differ from the first MD
+    of the trajectory it branches from by a negligible amount. If the branch starts
+    marginally before the parent (e.g. MD 0 vs 2e-11), RMS rejects it with "Tie-in
+    point has no intersection on parent trajectory". Starting marginally after the
+    parent is fine and left untouched. Points must have an MD column.
+    """
+    parent_md = float(parent_traj.survey_point_series.get_survey_points()[0][0])
+    first_md = float(points[0][0])
+    if 0 < parent_md - first_md <= _MD_SNAP_TOLERANCE:
+        print(
+            f"INFO: {label}: first MD {first_md!r} set to parent first MD "
+            f"{parent_md!r} (difference {parent_md - first_md:.3g} m)"
+        )
+        points = np.array(points, dtype=float)
+        points[0][0] = parent_md
+    return points
+
+
 def _copy_trajectories(
     dst_wellbore: Any,
     src_wellbore: Any,
@@ -266,6 +292,13 @@ def _copy_trajectories(
                 f"Wellbore: {src_traj.wellbore.name}"
             )
             continue
+
+        # Points without an MD column need no snapping, RMS derives the MD
+        has_md = src_series.calculation_type != rmsapi.SurveyPointCalculationType.points
+        if parent_traj is not None and has_md:
+            points = _snap_first_md(
+                points, parent_traj, f"{dst_wellbore.name} / {src_traj.name}"
+            )
 
         if parent_traj is None:
             dst_traj = dst_wellbore.trajectories.create(src_traj.name)
@@ -401,9 +434,15 @@ def _copy_branched_well(
 
             parent_traj = _parent_trajectory(parent_wellbore, trajectory_type)
             wellbore = parent_wellbore.wellbores.create(prefix + name)
-            copied = _copy_trajectories(
-                wellbore, project.wells[name].wellbore, parent_traj, md_min=0.0
-            )
+            try:
+                copied = _copy_trajectories(
+                    wellbore, project.wells[name].wellbore, parent_traj, md_min=0.0
+                )
+            except ValueError as err:
+                raise ValueError(
+                    f"Cannot create wellbore {prefix + name} below "
+                    f"{parent_wellbore.name}: {err}"
+                ) from err
             if copied == 0:
                 raise ValueError(
                     f"Cannot create wellbore {prefix + name}: "
