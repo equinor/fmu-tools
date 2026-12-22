@@ -63,9 +63,9 @@ tests = [
 docs = [
     "autoapi",
     "myst-parser",
-    "sphinx<8.2.0",
+    "sphinx",
     "sphinx-argparse",
-    "sphinx-autodoc-typehints<2.4",
+    "sphinx-autodoc-typehints",
     "sphinx-rtd-theme",
 ]
 
@@ -123,4 +123,6 @@ exclude-newer = "1 week"
 
 [tool.uv.exclude-newer-package]
 "xtgeo" = false
+# Needed for docutils 0.23 (CVE-2026-144963). Remove from 2026-12-24.
+sphinx-rtd-theme = false
 
